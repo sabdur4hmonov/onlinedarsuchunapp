@@ -38,10 +38,10 @@ class S {
   static const consentIntro =
       "Kurs darslarini ko'rish uchun quyidagilarga rozilik berishingiz kerak:";
   static const consentCamera =
-      "Kamera: imtihon va darslar paytida kamera orqali nazorat qilinishiga roziman.";
+      'Kamera: imtihon va darslar paytida kamera orqali nazorat qilinishiga roziman.';
   static const consentData =
       "Ma'lumotlar: telefon raqamim va foydalanish ma'lumotlarim xizmat ko'rsatish va "
-      "kontentni himoya qilish uchun qayta ishlanishiga roziman.";
+      'kontentni himoya qilish uchun qayta ishlanishiga roziman.';
   static const consentAccept = 'Roziman';
 
   static String minutes(int seconds) => '${(seconds / 60).ceil()} daqiqa';

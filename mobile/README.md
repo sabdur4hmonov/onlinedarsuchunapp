@@ -5,19 +5,17 @@ Video pleer va jonli darsga qo'shilish — keyingi qismlarda.
 
 ## Birinchi marta sozlash
 
-Repoda faqat ilova kodi turadi (`lib/`, `test/`, bitta `MainActivity.kt`). Android/iOS papkalarining
-qolgan qismini Flutter o'zi yaratadi. Mavjud fayllar **ustidan yozilmaydi**:
+Android/iOS papkalari repoda bor (`flutter create` bilan yaratilgan, ilova nomi "Online Dars",
+paket `uz.onlinedars.student`). Toza klondan keyin:
 
 ```bash
 cd mobile
-flutter create . --project-name student --org uz.onlinedars --platforms android,ios
 flutter pub get
 flutter analyze
 flutter test
 ```
 
-`--project-name student` va `--org uz.onlinedars` aynan shunday bo'lishi shart: `MainActivity.kt`
-`uz.onlinedars.student` paketida turibdi.
+`MainActivity.kt` `uz.onlinedars.student` paketida — paket nomini o'zgartirsangiz, faylni ham ko'chiring.
 
 ## Ishga tushirish
 
@@ -57,7 +55,5 @@ Debug build `http://` ga ruxsat beradi (`android/app/src/debug/AndroidManifest.x
 
 - Android'da `ANDROID_ID` ilova imzo kaliti bilan bog'liq: debug va release build'lar **har xil** ID beradi
   (sinovda bitta telefon 2 ta qurilma o'rnini egallashi mumkin — o'qituvchi panelidan reset qilinadi).
-- Release uchun `android/app/src/main/AndroidManifest.xml` ga `INTERNET` ruxsati qo'shilishi kerak
-  (Flutter shabloni uni faqat debug/profile'ga qo'yadi).
 - iOS'da lokal `http://` uchun `Info.plist` ga `NSAppTransportSecurity` → `NSAllowsLocalNetworking` kerak bo'ladi.
 - Rozilik matnlari (`lib/i18n/uz.dart`) vaqtinchalik — yakuniy matn yurist bilan kelishilishi kerak.

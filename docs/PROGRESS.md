@@ -14,7 +14,7 @@ Oxirgi yangilanish: 2026-12-03
 | 2A | Xavfsizlik tuzatishlari (1 qurilma = 1 akkaunt, refresh reuse) + video darslar, VdoCipher (`VideoProvider`) | ✅ Tayyor |
 | 2B | O'qituvchi web paneli (`teacher-panel/`, Next.js) | ✅ Tayyor |
 | 2C | Jonli darslar (LiveKit) + avtomatik yozib olish → video dars | ✅ Tayyor |
-| 3 | Flutter student ilovasi (`mobile/`) | 🟡 Jarayonda (1-qism yozildi) |
+| 3 | Flutter student ilovasi (`mobile/`) | 🟡 Jarayonda (1-qism tayyor) |
 | 4 | Imtihonlar | ⬜ Boshlanmagan |
 | 5 | ML kamera nazorati | ⬜ Boshlanmagan |
 | 6 | To'lov | ⬜ Boshlanmagan |
@@ -28,7 +28,7 @@ Qabul qilingan qarorlar (2026-12-02/03, foydalanuvchi bilan):
   `VideoProvider` sifatida qo'shiladi; VdoCipher "Premium" variant bo'lib qoladi.
 - Minimal kutubxonalar: `http`, `flutter_secure_storage`, `uuid`. State — oddiy `ChangeNotifier`.
 
-1-qism (yozildi, commit qilindi):
+1-qism (tayyor, tekshirilgan):
 - `lib/api/api_client.dart`: `X-Device-ID` har so'rovda, single-flight refresh, eskirgan token bilan
   kelgan kech 401 qayta refresh QILMAYDI (serverdagi reuse detection'ga tushmaslik uchun), javoblar
   UTF-8 da o'qiladi (backend charset yubormaydi).
@@ -37,23 +37,23 @@ Qabul qilingan qarorlar (2026-12-02/03, foydalanuvchi bilan):
 - Ekranlar: login -> `device_binding_required` dialogi -> bind; kurslarim; kurs (video darslar + jonli
   darslar ro'yxati); `consent_required` bo'lsa rozilik sahifasi.
 - Testlar: `test/api_client_test.dart` (10 ta), `test/widget_test.dart` (1 ta).
-- **DIQQAT: kod hali kompilyatsiya qilinmagan.** AI sessiyasining muhitida Flutter SDK yuklab bo'lmadi
-  (`storage.googleapis.com` va `pub.dev` tarmoq siyosatida bloklangan). Birinchi ish — foydalanuvchi
-  kompyuterida `flutter create . --project-name student --org uz.onlinedars --platforms android,ios`,
-  `flutter pub get`, `flutter analyze`, `flutter test` (`mobile/README.md`) va chiqqan xatolarni tuzatish.
+- 2026-12-03 foydalanuvchi kompyuterida: `flutter analyze` toza (2 ta lint eslatma tuzatildi),
+  `flutter test` — 11/11 o'tdi. `flutter create` bilan android/ios papkalari yaratildi va commit qilindi;
+  release manifest'ga `INTERNET` qo'shildi, ilova nomi "Online Dars".
+- AI sessiyasi muhitida Flutter SDK yo'q (`storage.googleapis.com`, `pub.dev` bloklangan) va `git push`
+  bloklangan → analyze/test va push foydalanuvchi kompyuterida qilinadi.
 
-Qayerda turibman: 1-qism kodi yozildi, lekin `flutter analyze` / `flutter test` hali ishlatilmagan.
+Qayerda turibman: 1-qism tayyor va testlardan o'tgan. Emulator'da qo'lda sinov hali qilinmagan.
 
 ## Keyingi aniq qadamlar
 
-1. `mobile/` ni foydalanuvchi kompyuterida kompilyatsiya qilish, analyze/test xatolarini tuzatish,
-   emulator'da demo akkaunt bilan login -> bind -> rozilik -> kurslar oqimini qo'lda tekshirish.
+1. Emulator'da demo akkaunt bilan login -> bind -> rozilik -> kurslar oqimini qo'lda tekshirish.
 2. Backend: arzon video provayder (`app/services/video/bunny.py`, Bunny Stream, AES-128 HLS) —
    `VIDEO_PROVIDER` orqali tanlanadi; `PlaybackOut` ga HLS URL varianti qo'shiladi (VdoCipher `otp` bilan
    birga ishlashi kerak).
 3. Ilova: video pleer (HLS) + suzib yuruvchi watermark; iOS'da ekran yozuvini aniqlab videoni yashirish.
 4. Ilova: jonli darsga qo'shilish (`livekit_client`, subscribe-only, `client_options`, watermark).
-5. Release tayyorgarligi: main manifest'ga `INTERNET`, iOS ATS, ilova ikonkasi, imzo kaliti.
+5. Release tayyorgarligi: iOS ATS, ilova ikonkasi, imzo kaliti.
 
 ## 2B bosqichi (o'qituvchi paneli) — tugagan, qisqa
 
