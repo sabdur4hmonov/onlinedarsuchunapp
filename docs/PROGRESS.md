@@ -213,18 +213,12 @@ Android tekshiruvida vaqtinchalik imzo va sinov API manzili ishlatildi.
 iOS konfiguratsiyasi statik tekshirildi. Xcode build, jismoniy qurilma,
 merchant sandbox, yurist ko'rigi va haqiqiy serverdagi deploy qo'lda qoladi.
 
-## Keyingi aniq qadamlar
+## M-qism — qo'lda tekshiruvlar
 
-> 2026-12-04 (kechqurun): A–L bajarildi. M-qismda qo'lda tekshiruvlar bitta ro'yxatga yig'iladi.
-> Quyidagi 1–3-qadamlar qo'lda tekshiruvlar bo'lib, `docs/MANUAL_CHECKS.md` ga ko'chiriladi.
-
-1. Android'ning o'zida yoki tezkor emulatorda `MOCK_HLS_URL` bilan darsni oching. Ijro,
-   ±10 soniya, to'liq ekran, watermark va fondan qaytish paytida pauzani tekshiring.
-2. Xcode mavjud Mac'da iOS ilovasini qurilishga tayyorlang va iPhone'da lokal tarmoqni hamda HLS
-   vaqtida ekran yozuvi boshlanganida video yopilib, ijro pauzaga o'tishini tekshiring.
-3. Sinov Bunny kutubxonasini [backend yo'riqnomasi](../backend/README.md#43-bunny-stream) bo'yicha
-   sozlang. Paneldan TUS bilan sinov videosini yuklang. Imzolangan webhook, HLS ijrosi va
-   jonli efir mp4 yozuvining URL Fetch orqali Bunny'ga importini sinang.
+2026-12-05. A–M bo'yicha kod, avtomatik sinovlar va yo'riqnomalar tayyor.
+Qolgan haqiqiy provayder, iPhone va Android, merchant sandbox, production
+server hamda yurist tekshiruvlari [MANUAL_CHECKS.md](MANUAL_CHECKS.md) da.
+Ro'yxatdagi bandlar bajarilgach, sana va natijasi alohida yoziladi.
 
 ## 2B bosqichi (o'qituvchi paneli) — tugagan, qisqa
 
