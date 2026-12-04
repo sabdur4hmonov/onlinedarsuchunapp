@@ -177,10 +177,26 @@ ma'lumotlar joylashuvi bo'yicha amaliy yo'riqnoma bor. GitHub Actions workflow v
 lokal sinovlar tayyor. Haqiqiy O'zbekiston serveri va tashqi provayderlar bilan
 joylashuv va ish oqimi egasi tomonidan tekshiriladi.
 
+## K-qism — mobil reliz
+
+2026-12-05. Flutter versiyasi `0.2.0+2`. Ilova uchun brend rangidagi ochiq kitob
+ikonka va splash tayyorlandi. Android minimum API 24, target API 36.
+Reliz Gradle imzo ma'lumotini muhitdan yoki gitignore qilingan fayldan tekshiradi.
+iOS minimum 15.5. Mahalliy ATS istisnosi faqat Debug konfiguratsiyada.
+
+`GET /app/config` minimal versiyani beradi. Standart `MIN_SUPPORTED_VERSION`
+`0.2.0`. Ilova boshlanishida versiya solishtiriladi, eski versiyada o'zbekcha
+yangilanish xabari ko'rsatiladi. Ulanish yoki ishga tushish xatosida qayta
+urinish sahifasi ochiladi.
+
+Backend konfiguratsiya va health sinovlari 3/3. Flutter 24/24, tahlil xatosiz.
+`flutter build appbundle` Windows'da vaqtinchalik imzo va sinov API manzili bilan
+yig'ildi. AAB imzosi tekshirildi, vaqtinchalik kalit o'chirildi. iOS plist,
+kamera izohi va ikonka fayllari tekshirildi. Windows'da iOS build bajarilmadi.
+
 ## Keyingi aniq qadamlar
 
-> 2026-12-04 (kechqurun): A–J bajarildi. Qolgan kod ishlari — K: ilova release tayyorgarligi,
-> L: hujjatlar va yakuniy sinov, M: qo'lda tekshiruvlar ro'yxati — `docs/CODEX_TASK.md` da. Qismlar tartibida bajar.
+> 2026-12-04 (kechqurun): A–K bajarildi. Qolgan ishlar — L: hujjatlar va yakuniy sinov, M: qo'lda tekshiruvlar ro'yxati — `docs/CODEX_TASK.md` da. Qismlar tartibida bajar.
 > Quyidagi 1–3-qadamlar qo'lda tekshiruvlar bo'lib, `docs/MANUAL_CHECKS.md` ga ko'chiriladi.
 
 1. Android'ning o'zida yoki tezkor emulatorda `MOCK_HLS_URL` bilan darsni oching. Ijro,

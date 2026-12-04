@@ -4,7 +4,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.routes import (
-    auth, checkout, consents, courses, dev, exams, health as health_routes, lessons, live, payment_callbacks,
+    app_config, auth, checkout, consents, courses, dev, exams, health as health_routes, lessons, live, payment_callbacks,
     teacher, teacher_exams, teacher_lessons, teacher_live, teacher_payments, webhooks,
 )
 from app.core.config import get_settings
@@ -66,6 +66,7 @@ app.add_middleware(
 )
 
 app.include_router(auth.router)
+app.include_router(app_config.router)
 app.include_router(health_routes.router)
 app.include_router(checkout.router)
 app.include_router(payment_callbacks.router)

@@ -23,6 +23,11 @@ class S {
   static const retry = 'Qayta urinish';
   static const logout = 'Chiqish';
   static const loading = 'Yuklanmoqda...';
+  static const startupFailed = "Ilovani ishga tushirib bo'lmadi. Ulanishni tekshirib, qayta urinib ko'ring.";
+  static const appError = "Xatolik yuz berdi. Ilovani qayta ochib ko'ring.";
+  static const updateRequiredTitle = 'Ilovani yangilang';
+  static String updateRequiredMessage(String version) =>
+      'Davom etish uchun ilovaning $version yoki yangiroq versiyasini o’rnating.';
 
   // Courses
   static const myCourses = 'Mening kurslarim';

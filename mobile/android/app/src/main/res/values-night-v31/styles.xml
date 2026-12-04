@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- https://developer.android.com/develop/ui/views/launch/splash-screen -->
+    <style name="LaunchTheme" parent="@android:style/Theme.DeviceDefault.NoActionBar">
+        <item name="android:windowBackground">@drawable/launch_background</item>
+        <item name="android:windowSplashScreenBackground">@color/online_dars_brand</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_od_mark</item>
+    </style>
+</resources>

@@ -3,6 +3,7 @@ import logging
 
 from app.api.routes import health
 from app.core.http_logging import JsonFormatter
+from app.core.config import get_settings
 
 
 async def test_liveness_and_sanitized_request_ids(client, caplog):
@@ -17,6 +18,14 @@ async def test_liveness_and_sanitized_request_ids(client, caplog):
         assert "sensitive-query-data" not in data["message"]
         generated = await client.get("/healthz", headers={"X-Request-ID": "not a valid id"})
         assert len(generated.headers["X-Request-ID"]) == 32
+
+
+async def test_public_app_config_only_returns_the_minimum_version(client, monkeypatch):
+    monkeypatch.setattr(get_settings(), "min_supported_version", "1.2.3")
+    response = await client.get("/app/config")
+    assert response.status_code == 200
+    assert response.json() == {"min_supported_version": "1.2.3"}
+    assert response.headers["cache-control"] == "no-store"
 
 
 async def test_readiness_depends_on_database_and_redis(client, monkeypatch):

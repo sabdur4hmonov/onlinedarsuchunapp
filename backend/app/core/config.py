@@ -50,6 +50,8 @@ class Settings(BaseSettings):
     click_secret_key: str = ""
     checkout_public_url: str = ""
 
+    min_supported_version: str = Field(default="0.2.0", pattern=r"^[0-9]{1,6}\.[0-9]{1,6}\.[0-9]{1,6}$")
+
     consent_version: str = "1.0"
 
     # "production" refuses to start with the mock video provider (no DRM there!)

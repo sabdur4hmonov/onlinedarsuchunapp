@@ -107,6 +107,11 @@ class ApiClient {
 
   Future<void> grantConsent(String type) => _authJson('POST', 'consents', {'type': type});
 
+  Future<String> minimumSupportedVersion() async {
+    final response = await _publicJson('GET', 'app/config') as Map<String, dynamic>;
+    return response['min_supported_version'] as String;
+  }
+
   Future<List<Map<String, dynamic>>> courseExams(String courseId) async =>
       (await _authJson('GET', 'courses/$courseId/exams') as List<dynamic>).cast<Map<String, dynamic>>();
 

@@ -21,7 +21,10 @@ class _ExamsListScreenState extends State<ExamsListScreen> {
       widget.api.courseExams(widget.courseId);
 
   Future<void> _reload() async {
-    setState(() => _list = widget.api.courseExams(widget.courseId));
+    final exams = widget.api.courseExams(widget.courseId)..ignore();
+    setState(() {
+      _list = exams;
+    });
   }
 
   Future<void> _open(Map<String, dynamic> exam, {String? attemptId}) async {
