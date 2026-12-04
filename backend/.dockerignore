@@ -1,0 +1,13 @@
+*
+!app/
+!app/**
+!alembic/
+!alembic/**
+!alembic.ini
+!requirements.txt
+!uvicorn-logging.json
+**/__pycache__
+**/*.pyc
+**/.env*
+**/*.pem
+**/*.key

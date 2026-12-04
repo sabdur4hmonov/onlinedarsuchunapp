@@ -1,0 +1,10 @@
+# https://github.com/livekit/livekit/blob/master/config-sample.yaml
+port: 7880
+rtc:
+  tcp_port: 7881
+  udp_port: 7882
+  use_external_ip: true
+redis:
+  address: redis:6379
+logging:
+  level: info

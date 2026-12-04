@@ -158,9 +158,28 @@ callback, Payme vaqt chegarasi va qaytarish 3/3. Panel Playwright checkout 1/1.
 Brauzer testi Payme manzilini tarmoq so'rovidan oldin tutib, javobini imitatsiya qildi.
 Merchant bilan haqiqiy sandbox tekshiruvi uchun egasining kalitlari kerak.
 
+## J-qism — ishlab chiqarishga tayyorgarlik
+
+2026-12-05. Backend va panel non-root konteynerlarda ishlaydi. Caddy TLS,
+so'rov hajmi va mijoz IP headerini boshqaradi. `/healthz` jarayonni,
+`/readyz` PostgreSQL va Redis'ni tekshiradi. Backend loglari JSON shaklida,
+`request_id` bilan yoziladi. Paydo bo'lgan FastAPI/OpenTelemetry moslik xatosi
+mahalliy Docker sinovida aniqlandi va qo'shimcha telemetriya o'chirildi.
+
+Backend health va log sinovlari 2/2. Standalone panelda Playwright checkout va
+Redis 2/2. Ikkala Docker image yig'ildi, non-root backend PostgreSQL va Redis
+bilan `/readyz` 200, panel login sahifasi CSP bilan 200 qaytardi. Compose va
+Caddy konfiguratsiyasi tekshirildi. Mahalliy alohida PostgreSQL 16 bazasining
+zaxirasi yangi bazaga tiklandi va sinov yozuvi tasdiqlandi.
+
+[DEPLOY.md](DEPLOY.md) da migratsiya, monitoring, zaxira va O'zbekistondagi
+ma'lumotlar joylashuvi bo'yicha amaliy yo'riqnoma bor. GitHub Actions workflow va
+lokal sinovlar tayyor. Haqiqiy O'zbekiston serveri va tashqi provayderlar bilan
+joylashuv va ish oqimi egasi tomonidan tekshiriladi.
+
 ## Keyingi aniq qadamlar
 
-> 2026-12-04 (kechqurun): A–I bajarildi. Qolgan kod ishlari — J: production (Docker, Caddy, CI, backup), K: ilova release tayyorgarligi,
+> 2026-12-04 (kechqurun): A–J bajarildi. Qolgan kod ishlari — K: ilova release tayyorgarligi,
 > L: hujjatlar va yakuniy sinov, M: qo'lda tekshiruvlar ro'yxati — `docs/CODEX_TASK.md` da. Qismlar tartibida bajar.
 > Quyidagi 1–3-qadamlar qo'lda tekshiruvlar bo'lib, `docs/MANUAL_CHECKS.md` ga ko'chiriladi.
 

@@ -19,6 +19,7 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  output: "standalone",
   // Nonce-based CSP requires every page to be rendered per request; Partial Prerendering
   // (part of Cache Components) cannot carry a nonce, so both stay off for this dashboard.
   cacheComponents: false,

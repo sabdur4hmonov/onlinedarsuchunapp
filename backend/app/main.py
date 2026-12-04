@@ -4,10 +4,11 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.routes import (
-    auth, checkout, consents, courses, dev, exams, lessons, live, payment_callbacks,
+    auth, checkout, consents, courses, dev, exams, health as health_routes, lessons, live, payment_callbacks,
     teacher, teacher_exams, teacher_lessons, teacher_live, teacher_payments, webhooks,
 )
 from app.core.config import get_settings
+from app.core.http_logging import log_request
 from app.core.redis_client import redis_client
 from app.services.live import get_live_provider
 from app.services.storage import get_recording_storage
@@ -34,7 +35,17 @@ async def lifespan(_: FastAPI):
             redis_client.cache_clear()
 
 
-app = FastAPI(title="Online Dars — backend", version="0.4.0", lifespan=lifespan)
+# Keep observability on the service's local JSON logger.
+# https://fastapi.tiangolo.com/advanced/opentelemetry/
+app = FastAPI(
+    title="Online Dars — backend",
+    version="0.4.0",
+    lifespan=lifespan,
+    telemetry={"tracing": False, "metrics": False, "logs": False, "operation_spans": False, "auto_configure": False},
+)
+
+app.middleware("http")(log_request)
+
 
 class SettingsCORSMiddleware(CORSMiddleware):
     """Only origins listed in CORS_ALLOWED_ORIGINS (e.g. the teacher panel) may call the API
@@ -55,6 +66,7 @@ app.add_middleware(
 )
 
 app.include_router(auth.router)
+app.include_router(health_routes.router)
 app.include_router(checkout.router)
 app.include_router(payment_callbacks.router)
 app.include_router(teacher_payments.router)

@@ -63,7 +63,9 @@ export default defineConfig({
       },
     },
     {
-      command: "npm run build && npm run start -- -p 3100",
+      command: process.env.E2E_PREBUILT === "1"
+        ? "node scripts/start-e2e.mjs"
+        : "npm run build && node scripts/start-e2e.mjs",
       url: `${PANEL_URL}/login`,
       timeout: 300_000,
       reuseExistingServer: false,

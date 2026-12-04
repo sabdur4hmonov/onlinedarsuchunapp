@@ -1,0 +1,101 @@
+# https://docs.docker.com/compose/how-tos/startup-order/
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?}
+      POSTGRES_USER: ${POSTGRES_USER:?}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+    volumes: [postgres_data:/var/lib/postgresql/data]
+    networks: [data]
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 5s
+      timeout: 3s
+      retries: 12
+  redis:
+    image: redis:7.4-alpine
+    restart: unless-stopped
+    command: [redis-server, --appendonly, "yes"]
+    volumes: [redis_data:/data]
+    networks: [data]
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+  backend:
+    build: ../backend
+    restart: unless-stopped
+    env_file: ${DEPLOY_ENV_FILE:-.env}
+    environment:
+      ENVIRONMENT: production
+      REDIS_URL: redis://redis:6379/0
+      TRUSTED_PROXY_IPS: "172.29.42.10,172.29.42.20"
+      CORS_ALLOWED_ORIGINS: https://${APP_DOMAIN:?}
+    depends_on:
+      db: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    networks:
+      edge:
+        aliases: [backend-edge]
+      data: {}
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/readyz', timeout=3).close()"]
+      interval: 15s
+      timeout: 5s
+      retries: 4
+      start_period: 20s
+  teacher-panel:
+    build: ../teacher-panel
+    restart: unless-stopped
+    environment:
+      BACKEND_URL: http://backend-edge:8000
+      PANEL_ORIGIN: https://${APP_DOMAIN:?}
+      COOKIE_SECURE: "true"
+      REDIS_URL: redis://redis:6379/0
+      CSP_CONNECT_SRC: "https://${API_DOMAIN:?} ${LIVEKIT_URL:-} ${PANEL_EXTRA_CONNECT_SRC:-}"
+      BUNNY_UPLOAD_ORIGIN: ${BUNNY_UPLOAD_ORIGIN:-}
+    depends_on:
+      backend: { condition: service_healthy }
+    networks:
+      edge:
+        ipv4_address: 172.29.42.20
+      data: {}
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:3000/login').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 4
+      start_period: 20s
+  caddy:
+    image: caddy:2.11-alpine
+    restart: unless-stopped
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN:?}
+      API_DOMAIN: ${API_DOMAIN:?}
+      LIVEKIT_DOMAIN: ${LIVEKIT_DOMAIN:-lk.localhost}
+    ports: ["80:80", "443:443", "443:443/udp"]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      teacher-panel: { condition: service_healthy }
+    networks:
+      edge:
+        ipv4_address: 172.29.42.10
+
+volumes:
+  postgres_data:
+  redis_data:
+  caddy_data:
+  caddy_config:
+
+networks:
+  edge:
+    ipam:
+      config: [{ subnet: 172.29.42.0/24 }]
+  data:
+    internal: true
