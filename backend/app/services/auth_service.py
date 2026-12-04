@@ -7,6 +7,7 @@ Step 2 — `continue_login`: device rules + single active session.
 """
 
 import uuid
+from datetime import UTC, datetime
 
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
@@ -21,7 +22,7 @@ from app.core.security import (
     hash_password,
     verify_password,
 )
-from app.models import User, UserRole
+from app.models import UsedBindingToken, User, UserRole
 from app.schemas.auth import DeviceBindingRequiredResponse, TokenResponse
 from app.services import device_service, session_service
 from app.services.audit import AuditEvent, log_event
@@ -117,12 +118,17 @@ async def confirm_device_binding(
     """Called after the student pressed "Ha" — binds the device and finishes the login."""
     settings = get_settings()
     payload = decode_token(binding_token, DEVICE_BINDING_TOKEN_TYPE)
-    if payload is None or payload.get("did") != device_id:
+    if payload is None or payload.get("did") != device_id or not isinstance(payload.get("jti"), str):
         raise api_error(401, "invalid_binding_token", "Tasdiqlash muddati o'tgan, qaytadan kiring")
 
     # Lock the user row: two parallel bind requests must not both slip under the limit
     user = await db.scalar(select(User).where(User.id == uuid.UUID(payload["sub"])).with_for_update())
     if user is None or user.role != UserRole.STUDENT:
+        raise api_error(401, "invalid_binding_token", "Tasdiqlash muddati o'tgan, qaytadan kiring")
+
+    if await db.get(UsedBindingToken, payload["jti"]):
+        log_event(db, AuditEvent.DEVICE_BINDING_REPLAY, user_id=user.id, ip=ip)
+        await db.commit()
         raise api_error(401, "invalid_binding_token", "Tasdiqlash muddati o'tgan, qaytadan kiring")
 
     if not await device_service.get_active_device(db, user.id, device_id):
@@ -140,4 +146,5 @@ async def confirm_device_binding(
             )
         except device_service.DeviceBoundToOtherAccount:
             raise await _reject_device_of_other_account(db, user=user, device_id=device_id, ip=ip) from None
+    db.add(UsedBindingToken(token_id=payload["jti"], expires_at=datetime.fromtimestamp(payload["exp"], UTC)))
     return await session_service.open_session(db, user=user, device_id=device_id, ip=ip)

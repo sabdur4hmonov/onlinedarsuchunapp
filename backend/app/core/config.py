@@ -32,6 +32,8 @@ class Settings(BaseSettings):
 
     # "production" refuses to start with the mock video provider (no DRM there!)
     environment: str = "development"
+    redis_url: str = ""
+    session_cleanup_retention_days: int = Field(default=30, ge=1)
 
     # Browser origins allowed to call the API directly (comma-separated), e.g. the teacher panel.
     # The panel talks to the API from its server (BFF), so normally only uploads need this.

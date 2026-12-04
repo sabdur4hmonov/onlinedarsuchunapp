@@ -5,6 +5,7 @@ import type { NextRequest, NextResponse } from "next/server";
 
 import { config, DEVICE_ID_MAX_AGE, REFRESH_TOKEN_MAX_AGE } from "./config";
 import { COOKIE } from "./cookie-names";
+import { coordinatedRefresh } from "./redis-refresh";
 
 export { COOKIE };
 
@@ -82,8 +83,7 @@ export async function backendFetch(
  * once, or shortly after a refresh, before the browser stored the new cookie. So:
  *  - only ONE request per refresh token goes to the backend;
  *  - its result is shared with every request carrying that token for 60 s.
- * Note: this state lives in this Node process. Running several panel instances needs a
- * shared store (e.g. Redis) or sticky sessions.
+ * The local promise cache lives in one Node process. REDIS_URL coordinates separate instances.
  */
 /** "invalid" = the backend rejected the refresh token: the session is over. */
 export type RefreshResult = Tokens | "invalid";
@@ -97,29 +97,31 @@ const SHARE_RESULT_MS = 60_000;
 
 /** Throws BackendUnavailable on network errors / 5xx (that must NOT log the teacher out). */
 export function refreshTokens(refreshToken: string, deviceId: string, ip: string): Promise<RefreshResult> {
-  const key = createHash("sha256").update(refreshToken).digest("hex");
+  const key = createHash("sha256").update(JSON.stringify([refreshToken, deviceId])).digest("hex");
   const now = Date.now();
   for (const [k, f] of flights) if (f.until < now) flights.delete(k);
 
   const existing = flights.get(key);
   if (existing) return existing.promise;
 
-  const promise = backendFetch("/auth/refresh", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ refresh_token: refreshToken }),
-    deviceId,
-    ip,
-  }).then(
-    async (r): Promise<RefreshResult> => {
-      if (r.ok) return (await r.json()) as Tokens;
-      if (r.status >= 500) throw new BackendUnavailable(`refresh: HTTP ${r.status}`);
-      return "invalid";
-    },
-    () => {
-      throw new BackendUnavailable("refresh: backend unreachable");
-    },
-  );
+  async function rotate(): Promise<RefreshResult> {
+    const response = await backendFetch("/auth/refresh", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ refresh_token: refreshToken }),
+      signal: AbortSignal.timeout(8_000),
+      deviceId,
+      ip,
+    });
+    if (response.ok) return (await response.json()) as Tokens;
+    if (response.status === 401 || response.status === 403) return "invalid";
+    throw new BackendUnavailable(`refresh: HTTP ${response.status}`);
+  }
+
+  const url = process.env.REDIS_URL?.trim();
+  const promise = (url ? coordinatedRefresh(url, key, refreshToken, rotate) : rotate()).catch(() => {
+    throw new BackendUnavailable("refresh: service unavailable");
+  });
   flights.set(key, { promise, until: now + SHARE_RESULT_MS });
   // A temporary outage must not be remembered: let the next request try again
   promise.catch(() => flights.delete(key));

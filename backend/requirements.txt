@@ -9,3 +9,4 @@ pyjwt==2.15.1
 livekit-api==1.2.2
 boto3==1.43.114
 httpx==0.28.1
+redis>=6.4,<9

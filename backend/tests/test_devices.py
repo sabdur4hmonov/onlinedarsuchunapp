@@ -37,6 +37,14 @@ async def test_first_login_requires_explicit_binding(client, db):
     assert r.json()["status"] == "ok"
     assert len(await audit_events(db, "device_bound")) == 1
 
+    replay = await client.post(
+        "/auth/devices/bind",
+        json={"binding_token": body["binding_token"], "device_name": "Redmi Note", "platform": "android"},
+        headers={"X-Device-ID": device_id},
+    )
+    assert replay.status_code == 401
+    assert len(await audit_events(db, "device_binding_replay")) == 1
+
     # Second login from the same, already bound device -> tokens straight away
     r = await login(client, STUDENT_PHONE, device_id)
     assert r.json()["status"] == "ok"

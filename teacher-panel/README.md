@@ -61,6 +61,11 @@ Telefonlar va test parollari shu faylning boshida yozilgan; ularni hech qayerda 
 
 ---
 
+Bir jarayon ichida bir refresh token uchun yagona so'rov yuboriladi. Bir nechta panel
+instance ishlaganda ularning barchasida bir xil `REDIS_URL` ni sozlang.
+Redis qulf va qisqa muddatli shifrlangan refresh natijasini instance'lar orasida ulashadi.
+Redis koordinatsiya testini ishlatish uchun `TEST_REDIS_URL` ni bering.
+
 ## 4. Xavfsizlik qanday ishlaydi (qisqacha)
 
 - **Tokenlar brauzer JavaScript'ida yo'q.** Panel serveri (BFF: `src/app/api/...`) backend bilan o'zi gaplashadi.

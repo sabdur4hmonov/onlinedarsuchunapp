@@ -19,6 +19,7 @@ from app.core.phone import normalize_phone
 from app.core.security import hash_password
 from app.db.session import SessionLocal, engine
 from app.models import User, UserRole
+from app.services.cleanup import cleanup
 
 
 async def create_teacher(phone: str, full_name: str, password: str) -> None:
@@ -94,6 +95,13 @@ def init_recordings_bucket(expire_days: int) -> None:
     print(f"Bucket yopiq (private), {expire_days} kundan eski fayllar avtomatik o'chiriladi")
 
 
+async def cleanup_command() -> None:
+    async with SessionLocal() as db:
+        counts = await cleanup(db)
+    await engine.dispose()
+    print("O'chirilgan yozuvlar", counts)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(prog="python -m app.cli")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -102,7 +110,12 @@ def main() -> None:
     teacher.add_argument("--name", required=True)
     bucket = sub.add_parser("init-recordings-bucket", help="Yozuvlar uchun yopiq bucket yaratish")
     bucket.add_argument("--expire-days", type=int, default=7)
+    sub.add_parser("cleanup", help="Muddati o'tgan autentifikatsiya yozuvlarini tozalash")
     args = parser.parse_args()
+
+    if args.command == "cleanup":
+        asyncio.run(cleanup_command())
+        return
 
     if args.command == "init-recordings-bucket":
         init_recordings_bucket(args.expire_days)

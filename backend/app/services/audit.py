@@ -17,6 +17,8 @@ class AuditEvent(enum.StrEnum):
     DEVICE_ALREADY_BOUND_TO_OTHER_ACCOUNT = "device_already_bound_to_other_account"
     DEVICE_RESET = "device_reset"
     SESSION_REVOKED = "session_revoked"
+    AUTH_RECORDS_CLEANED = "auth_records_cleaned"
+    DEVICE_BINDING_REPLAY = "device_binding_replay"
     TOKEN_REFRESHED = "token_refreshed"
     TOKEN_REFRESH_REJECTED = "token_refresh_rejected"
     REFRESH_TOKEN_REUSE_DETECTED = "refresh_token_reuse_detected"

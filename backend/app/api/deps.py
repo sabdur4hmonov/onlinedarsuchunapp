@@ -27,14 +27,17 @@ _settings = get_settings()
 login_rate_limiter = SlidingWindowRateLimiter(
     max_attempts=_settings.login_rate_limit_attempts,
     window_seconds=_settings.login_rate_limit_window_seconds,
+    namespace="login",
 )
 playback_rate_limiter = SlidingWindowRateLimiter(
     max_attempts=_settings.playback_rate_limit_attempts,
     window_seconds=_settings.playback_rate_limit_window_seconds,
+    namespace="playback",
 )
 live_join_rate_limiter = SlidingWindowRateLimiter(
     max_attempts=_settings.live_join_rate_limit_attempts,
     window_seconds=_settings.live_join_rate_limit_window_seconds,
+    namespace="live_join",
 )
 
 _bearer = HTTPBearer(auto_error=False)

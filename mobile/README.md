@@ -54,6 +54,16 @@ uchun WSS ishlating.
    bosish mumkin. O'quvchi o'qituvchining ovozi, kamerasi va ekran ulashuvini qabul qiladi.
    Efir tugaganda ilova kursga qaytadi.
 
+## Android release imzosi
+
+Gradle `mobile/android/key.properties` faylidan `storeFile`, `storePassword`, `keyAlias` va
+`keyPassword` ni yoki muhitdan `ANDROID_KEYSTORE_PATH`, `ANDROID_KEYSTORE_PASSWORD`,
+`ANDROID_KEY_ALIAS` va `ANDROID_KEY_PASSWORD` ni oladi. Fayl va kalitlar Git'dan chiqarilgan.
+`storeFile` nisbiy bo'lsa, yo'l `mobile/android` dan hisoblanadi.
+
+Windows'da Flutter SDK va loyiha har xil disklarda bo'lganda Kotlin incremental keshi
+xato berishi mumkin. Shu sabab `android/gradle.properties` da `kotlin.incremental=false` turadi.
+
 ## Tuzilishi
 
 | Fayl | Nima qiladi |

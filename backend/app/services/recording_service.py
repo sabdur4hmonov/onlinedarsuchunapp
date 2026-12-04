@@ -46,6 +46,22 @@ def fail(
     )
 
 
+# LiveKit reports asynchronous start failures through the signed egress_ended event.
+# https://docs.livekit.io/intro/basics/rooms-participants-tracks/webhooks-events/
+def _reserve_cold_retry(
+    db: AsyncSession, live: LiveSession, *, reason: str, source: str, ip: str | None, actor_id: uuid.UUID | None = None
+) -> bool:
+    if (live.status != LiveSessionStatus.LIVE or live.automatic_egress_retry
+            or "websocket url timeout" not in reason.casefold()):
+        return False
+    live.automatic_egress_retry = True
+    log_event(
+        db, AuditEvent.RECORDING_RETRY, user_id=actor_id, ip=ip, live_session_id=live.id,
+        source=source, reason="websocket_url_timeout",
+    )
+    return True
+
+
 async def start_recording(
     db: AsyncSession,
     live: LiveSession,
@@ -62,6 +78,8 @@ async def start_recording(
             live.room_name, object_key=object_key, target=storage.egress_target()
         )
     except LiveProviderError as e:
+        if _reserve_cold_retry(db, live, reason=str(e), source="egress_start", ip=ip, actor_id=actor_id):
+            return await start_recording(db, live, live_provider=live_provider, storage=storage, ip=ip, actor_id=actor_id)
         fail(db, live, step="egress_start", reason=str(e), ip=ip, actor_id=actor_id)
         return False
     live.egress_id = egress_id
@@ -81,16 +99,20 @@ async def handle_egress_ended(
     completed: bool,
     egress_status: str,
     error: str,
+    live_provider: LiveProvider,
     video: VideoProvider,
     storage: RecordingStorage,
     ip: str | None,
 ) -> LiveSession | None:
     """LiveKit says the recorder stopped. Commits."""
     live = await db.scalar(select(LiveSession).where(LiveSession.egress_id == egress_id).with_for_update())
-    if live is None or live.recording_status in (RecordingStatus.PROCESSING, RecordingStatus.READY):
+    if live is None or live.recording_status not in (RecordingStatus.RECORDING, RecordingStatus.UPLOADING):
         return live  # not ours, or a duplicate delivery of the same event
     if not completed:
-        fail(db, live, step="egress", reason=f"{egress_status}: {error or 'no details'}", ip=ip)
+        if _reserve_cold_retry(db, live, reason=error, source="egress_ended", ip=ip):
+            await start_recording(db, live, live_provider=live_provider, storage=storage, ip=ip, actor_id=None)
+        else:
+            fail(db, live, step="egress", reason=f"{egress_status}: {error or 'no details'}", ip=ip)
     else:
         live.recording_status = RecordingStatus.UPLOADING
         await process_recording(db, live, video=video, storage=storage, ip=ip)

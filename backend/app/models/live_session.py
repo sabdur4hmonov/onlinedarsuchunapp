@@ -2,7 +2,7 @@ import enum
 import uuid
 from datetime import datetime
 
-from sqlalchemy import DateTime, ForeignKey, Index, String, func
+from sqlalchemy import DateTime, ForeignKey, Index, String, false, func
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base, str_enum
@@ -41,6 +41,7 @@ class LiveSession(Base):
     # Random, unguessable LiveKit room name (never derived from IDs or titles)
     room_name: Mapped[str] = mapped_column(String(64), unique=True)
     egress_id: Mapped[str | None] = mapped_column(String(64), unique=True)
+    automatic_egress_retry: Mapped[bool] = mapped_column(default=False, server_default=false())
     recording_status: Mapped[RecordingStatus] = mapped_column(
         str_enum(RecordingStatus, "recording_status", 16), default=RecordingStatus.NONE
     )

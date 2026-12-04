@@ -85,10 +85,27 @@ Jonli dars tugagach ilova kursga qaytgani tasdiqlandi.
 Qayerda turibman. A–E o'zgarishlari yozildi. 3-bosqichni yopish uchun iOS qurilmasidagi
 sinov, haqiqiy Bunny kutubxonasi va Android pleerining qo'lda tekshiruvi qolgan.
 
+## F-qism — xavfsizlik va barqarorlik
+
+2026-12-04. Panel Next.js va ESLint konfiguratsiyasi 16.5.0 ga yangilandi.
+`npm audit` 0 ta zaiflik qaytardi. Redis ishlab chiqarishda API uchun majburiy,
+panelning bir nechta instance'ida refresh almashinuvini muvofiqlashtiradi.
+
+`python -m app.cli cleanup` uchun kunlik jadval hujjatlashtirildi. Bir marta
+ishlatiladigan bog'lash tokenlarining muddati o'tgan yozuvlari ham tozalanadi.
+Kurs voqealari jurnali uchun to'rtta JSONB ifoda indeksi qo'shildi.
+LiveKit ochiq xonadagi birinchi `websocket url timeout` dan keyin bir marta audit
+bilan qayta urinadi. Android release imzosi mahalliy fayl yoki muhit orqali sozlanadi.
+
+F sinovlari. Backend to'liq yugurishida 114 ta o'tdi va yangi LiveKit testining
+audit tekshiruvida yordamchi importi xato bo'ldi. Tuzatilgach tanlangan backend
+sinovlari 8/8, jumladan LiveKit, Redis, tozalash, token takrori va `EXPLAIN` o'tdi.
+Panel Playwright 13/13 o'tdi, TypeScript xatosiz, lint 0 xato va 3 ogohlantirish.
+`flutter analyze` xatosiz va Flutter testlari 18/18. Imzolangan AAB K-qismda tekshiriladi.
+
 ## Keyingi aniq qadamlar
 
-> 2026-12-04 (kechqurun): A–E bajarildi. Qolgan BARCHA kod ishlari — F: tuzatishlar va Redis,
-> G: imtihonlar (4-bosqich), H: kamera nazorati qurilmaning o'zida (5-bosqich), I: Payme/Click to'lovi faqat web
+> 2026-12-04 (kechqurun): A–E va F bajarildi. Qolgan kod ishlari — G: imtihonlar (4-bosqich), H: kamera nazorati qurilmaning o'zida (5-bosqich), I: Payme/Click to'lovi faqat web
 > checkout orqali (6-bosqich), J: production (Docker, Caddy, CI, backup), K: ilova release tayyorgarligi,
 > L: hujjatlar va yakuniy sinov, M: qo'lda tekshiruvlar ro'yxati — `docs/CODEX_TASK.md` da. Qismlar tartibida bajar.
 > Quyidagi 1–3-qadamlar qo'lda tekshiruvlar bo'lib, `docs/MANUAL_CHECKS.md` ga ko'chiriladi.
@@ -124,16 +141,12 @@ sinov, haqiqiy Bunny kutubxonasi va Android pleerining qo'lda tekshiruvi qolgan.
 
 ## Ma'lum muammolar / e'tibor berish kerak
 
-- Rate limiter va panelning single-flight refresh xotirasi bitta jarayonda (process) yashaydi →
-  bir nechta instance bo'lsa Redis kerak.
+- Panelning bir nechta instance'i yagona Redis xizmatini ishlatishi kerak.
 - Panel ishlab chiqarishda reverse proxy ortida turishi va `X-Forwarded-For` ni ustidan yozishi shart
   (Next.js mijoz yuborgan headerni saqlab qoladi).
-- `used_refresh_tokens` jadvali tozalanmaydi (eski yozuvlarni davriy o'chirish kerak).
-- Hodisalar jurnali JSONB bo'yicha qidiradi, indeks yo'q — ma'lumot ko'payganda indeks kerak.
 - Rasmiy `minio/minio` Docker image'lari endi tarqatilmaydi; lokal dev uchun `pgsty/minio` ishlatilgan.
 - Egress uchun `shm_size: 1gb` shart (aks holda Chrome ishga tushmaydi).
-- Egress konteyneri qayta ishga tushgandan keyingi birinchi yozuv ko'pincha yiqiladi (Chrome sovuq start,
-  `page load error: websocket url timeout`); qayta urinish ishlaydi. LiveKit Cloud'da alohida tekshirish kerak.
+- LiveKit Cloud'da sovuq Egress starti va avtomatik qayta urinishni tekshirish kerak.
 - Lokal yozuv `127.0.0.1` media IP bilan ishlamaydi — sababi to'liq aniqlanmagan, Wi-Fi (LAN) IP kerak.
 - Mobil ilova refresh so'rovini bir vaqtda faqat bitta yuborishi kerak (reuse detection) —
   `mobile/lib/api/api_client.dart` da qilingan va test bilan yopilgan.

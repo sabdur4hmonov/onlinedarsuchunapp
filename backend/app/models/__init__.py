@@ -4,7 +4,7 @@ from app.models.course import Course, Enrollment, EnrollmentStatus
 from app.models.device import Device
 from app.models.lesson import Lesson, LessonStatus
 from app.models.live_session import LiveSession, LiveSessionStatus, RecordingStatus
-from app.models.session import UsedRefreshToken, UserSession
+from app.models.session import UsedBindingToken, UsedRefreshToken, UserSession
 from app.models.user import User, UserRole
 
 __all__ = [
@@ -21,6 +21,7 @@ __all__ = [
     "LiveSessionStatus",
     "RecordingStatus",
     "User",
+    "UsedBindingToken",
     "UsedRefreshToken",
     "UserRole",
     "UserSession",

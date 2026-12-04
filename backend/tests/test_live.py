@@ -392,6 +392,28 @@ async def test_egress_failure_marks_failed_and_retry_during_live_restarts_record
     assert len(live.recordings) == 2
 
 
+async def test_first_egress_websocket_timeout_retries_once(client, db, live):
+    ctx = await _teacher_course_student(client, db)
+    await _start(client, ctx)
+    first = next(iter(live.recordings))
+
+    def timeout(egress_id):
+        return _egress_ended(egress_id, lk.EgressStatus.EGRESS_FAILED, "page load error: websocket url timeout")
+
+    assert (await send_webhook(client, timeout(first))).status_code == 200
+    assert len(live.recordings) == 2
+    second = next(recording for recording in live.recordings if recording != first)
+    await send_webhook(client, timeout(first))
+    assert (await _session(client, ctx))["recording_status"] == "recording"
+    await send_webhook(client, timeout(second))
+    await send_webhook(client, timeout(second))
+    assert (await _session(client, ctx))["recording_status"] == "failed"
+    assert len(live.recordings) == 2
+    retries = await audit_events(db, "recording_retry")
+    assert len(retries) == 1
+    assert retries[0].details["reason"] == "websocket_url_timeout"
+
+
 async def test_recording_start_failure_does_not_block_lesson(client, db, live):
     live.fail_recording_start = True
     ctx = await _teacher_course_student(client, db)

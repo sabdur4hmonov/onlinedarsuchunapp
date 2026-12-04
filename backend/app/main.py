@@ -5,6 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.routes import auth, consents, courses, dev, lessons, live, teacher, teacher_lessons, teacher_live, webhooks
 from app.core.config import get_settings
+from app.core.redis_client import redis_client
 from app.services.live import get_live_provider
 from app.services.storage import get_recording_storage
 from app.services.video import get_video_provider
@@ -16,7 +17,18 @@ async def lifespan(_: FastAPI):
     get_video_provider()
     get_live_provider()
     get_recording_storage()
-    yield
+    settings = get_settings()
+    if settings.environment == "production" and not settings.redis_url:
+        raise RuntimeError("REDIS_URL is required in production")
+    redis = redis_client(settings.redis_url) if settings.redis_url else None
+    try:
+        if redis is not None:
+            await redis.ping()
+        yield
+    finally:
+        if redis is not None:
+            await redis.aclose()
+            redis_client.cache_clear()
 
 
 app = FastAPI(title="Online Dars — backend", version="0.4.0", lifespan=lifespan)

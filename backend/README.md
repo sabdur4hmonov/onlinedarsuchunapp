@@ -287,6 +287,21 @@ LiveKit Cloud yoki o'z LiveKit serveri (TLS `wss://`, TURN/TLS 443), egress (Clo
 yopiq S3-mos bucket (AWS S3 / Cloudflare R2), VdoCipher kaliti. Presigned URL VdoCipher'ga
 internetdan ochiq bo'lishi kerak — lokal MinIO'ga VdoCipher ulana olmaydi.
 
+### Redis va kunlik tozalash
+
+Ishlab chiqarishda `REDIS_URL` majburiy. Lokal muhitda u bo'sh bo'lsa, so'rov limiti
+har bir jarayonning xotirasida hisoblanadi. Redis ishlamay qolsa, limit
+tekshiradigan so'rovlar 503 qaytaradi. Testlar uchun `TEST_REDIS_URL` berish mumkin.
+
+`python -m app.cli cleanup` muddati o'tgan ishlatilgan tokenlarni va
+`SESSION_CLEANUP_RETENTION_DAYS` dan eski muddati o'tgan yoki bekor qilingan sessiyalarni
+o'chiradi. Uni server jadvalida kuniga bir marta ishga tushiring. Masalan, cron'da
+`15 2 * * *` jadvali bilan backend katalogidan virtual muhitning Python dasturini
+chaqiring. Vazifa o'chirilgan yozuvlar sonini auditga yozadi va takroran ishlatilishi mumkin.
+
+LiveKit `websocket url timeout` sabab yozuvni boshlay olmasa, efir ochiq bo'lganida
+server bir marta avtomatik qayta urinadi va urinishni auditga yozadi.
+
 ## 6. Muammolar va yechimlar
 
 | Muammo | Yechim |

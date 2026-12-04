@@ -7,7 +7,7 @@ from livekit import api as lk
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.deps import ClientIp, DbSession, RecordingStorageDep, VideoProviderDep
+from app.api.deps import ClientIp, DbSession, LiveProviderDep, RecordingStorageDep, VideoProviderDep
 from app.core.config import get_settings
 from app.core.errors import api_error
 from app.models import Lesson, LiveSession, LiveSessionStatus
@@ -139,6 +139,7 @@ async def livekit_webhook(
     db: DbSession,
     ip: ClientIp,
     video: VideoProviderDep,
+    live_provider: LiveProviderDep,
     storage: RecordingStorageDep,
     authorization: Annotated[str | None, Header()] = None,
 ):
@@ -163,6 +164,7 @@ async def livekit_webhook(
             completed=info.status in _EGRESS_FILE_DONE,
             egress_status=lk.EgressStatus.Name(info.status),
             error=info.error,
+            live_provider=live_provider,
             video=video,
             storage=storage,
             ip=ip,
