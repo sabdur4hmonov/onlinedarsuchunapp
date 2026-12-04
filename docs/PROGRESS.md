@@ -16,7 +16,7 @@ Oxirgi yangilanish: 2026-12-05
 | 2C | Jonli darslar (LiveKit) + avtomatik yozib olish → video dars | ✅ Tayyor |
 | 3 | Flutter o'quvchi ilovasi (`mobile/`) | 🟡 A–E kodi tayyor, qurilma va provayder tekshiruvlari qolgan |
 | 4 | Imtihonlar | ✅ Tayyor va avtomatik sinovdan o'tgan |
-| 5 | ML kamera nazorati | ⬜ Boshlanmagan |
+| 5 | ML kamera nazorati | ✅ Kod va avtomatik sinovlar tayyor, qurilma tekshiruvi qolgan |
 | 6 | To'lov | ⬜ Boshlanmagan |
 
 ## Hozirgi bosqich: 3 — Flutter o'quvchi ilovasi (`mobile/`)
@@ -120,9 +120,27 @@ To'liq avtomatik yugurish. Backend 118/118, panel Playwright 14/14,
 Flutter 20/20. `flutter analyze` xatosiz. Panelning production build'i Playwright'da
 muvaffaqiyatli yig'ildi.
 
+## H-qism — imtihondagi kamera nazorati
+
+2026-12-05. O'qituvchi kamera nazoratini imtihon bo'yicha yoqadi. Alohida rozilik va
+OS ruxsati yangi urinishdan oldin olinadi. Old kamera faol urinish davomida ishlaydi.
+Google ML Kit kadrlarni telefonda tahlil qiladi. Server faqat hodisa turi, vaqti,
+davomiyligi, yuzlar soni yoki bosh burchagini oladi. Rasm, video va yuz shabloni
+saqlanmaydi yoki jo'natilmaydi. Panel jami hodisalar va vaqt chizig'ini ko'rsatadi.
+Hodisalar bahoni o'zgartirmaydi.
+
+Kamera, shaxsga doir ma'lumot va hodisa matnlari yurist tekshiruvi uchun qoralama.
+Nazorat hodisalari o'quvchi topshirig'iga bog'langan ma'lumot hisoblanadi. Yurist
+rozilik shakli, ota-ona roziligi, saqlash muddati va [O'RQ-547](https://lex.uz/docs/-4396419)
+bo'yicha tatbiq qilinadigan talablarni tekshiradi.
+
+Sinovlar. Backend imtihon va nazorat sinovlari 5/5, panel imtihon E2E 1/1,
+Flutter to'liq 21/21, `flutter analyze` xatosiz. Jismoniy Android va iPhone
+kamerasi, iOS ekran yozuvi hamda yurist ko'rigi qo'lda qoladi.
+
 ## Keyingi aniq qadamlar
 
-> 2026-12-04 (kechqurun): A–G bajarildi. Qolgan kod ishlari — H: kamera nazorati qurilmaning o'zida (5-bosqich), I: Payme/Click to'lovi faqat web
+> 2026-12-04 (kechqurun): A–H bajarildi. Qolgan kod ishlari — I: Payme/Click to'lovi faqat web
 > checkout orqali (6-bosqich), J: production (Docker, Caddy, CI, backup), K: ilova release tayyorgarligi,
 > L: hujjatlar va yakuniy sinov, M: qo'lda tekshiruvlar ro'yxati — `docs/CODEX_TASK.md` da. Qismlar tartibida bajar.
 > Quyidagi 1–3-qadamlar qo'lda tekshiruvlar bo'lib, `docs/MANUAL_CHECKS.md` ga ko'chiriladi.

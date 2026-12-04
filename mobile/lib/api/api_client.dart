@@ -110,8 +110,12 @@ class ApiClient {
   Future<List<Map<String, dynamic>>> courseExams(String courseId) async =>
       (await _authJson('GET', 'courses/$courseId/exams') as List<dynamic>).cast<Map<String, dynamic>>();
 
-  Future<Map<String, dynamic>> startExam(String id) async =>
-      await _authJson('POST', 'exams/$id/start') as Map<String, dynamic>;
+  Future<Map<String, dynamic>> startExam(String id, {bool cameraConsent = false}) async =>
+      await _authJson('POST', 'exams/$id/start', {'camera_consent': cameraConsent}) as Map<String, dynamic>;
+
+  Future<void> uploadExamEvents(String id, List<Map<String, dynamic>> events) async {
+    await _authJson('POST', 'exam-attempts/$id/events', {'events': events});
+  }
 
   Future<Map<String, dynamic>> examAttempt(String id) async =>
       await _authJson('GET', 'exam-attempts/$id') as Map<String, dynamic>;

@@ -35,6 +35,13 @@ class Settings(BaseSettings):
     exam_default_shuffle_options: bool = False
     exam_default_show_results: Literal["after_submit", "after_close", "never"] = "after_submit"
 
+    exam_default_proctoring_enabled: bool = False
+    proctor_face_hold_ms: int = Field(default=3000, ge=500, le=60000)
+    proctor_away_hold_ms: int = Field(default=4000, ge=500, le=60000)
+    proctor_yaw_degrees: int = Field(default=35, ge=1, le=90)
+    proctor_pitch_degrees: int = Field(default=25, ge=1, le=90)
+    proctor_batches_per_minute: int = Field(default=12, ge=1, le=120)
+
     consent_version: str = "1.0"
 
     # "production" refuses to start with the mock video provider (no DRM there!)

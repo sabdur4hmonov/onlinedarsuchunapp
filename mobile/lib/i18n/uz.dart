@@ -43,6 +43,14 @@ class S {
   static const exams = 'Imtihonlar';
   static const noExams = "Hozircha imtihon yo'q";
   static const examStart = 'Imtihonni boshlash';
+  static const examCameraTitle = 'Imtihonda kamera nazorati';
+  static const examCameraCollects =
+      'Kamera kadrlari telefonda tahlil qilinadi. Rasm, video va yuz shabloni saqlanmaydi yoki yuborilmaydi. '
+      "Faqat hodisa turi, vaqti, davomiyligi, yuzlar soni yoki bosh burchagi o'qituvchiga ko'rinadi. "
+      "Bu ma'lumot bahoni avtomatik o'zgartirmaydi.";
+  static const examCameraDenied = 'Bu imtihonni boshlash uchun sozlamalarda kameraga ruxsat bering.';
+  static const examCameraInterrupted = 'Kamera ishlamayapti. Old kamera va ruxsatni tekshiring.';
+  static const examEventsOffline = 'Nazorat hodisalari hali yuborilmadi. Ilova qayta urinadi.';
   static const examSubmit = 'Topshirish';
   static const examConfirm = 'Urinishni yakunlab, saqlangan javoblarni topshirasizmi?';
   static const examResultHidden = "Natija hozircha ko'rsatilmaydi";
@@ -86,7 +94,8 @@ class S {
   static const consentIntro =
       "Kurs darslarini ko'rish uchun quyidagilarga rozilik berishingiz kerak:";
   static const consentCamera =
-      'Kamera: imtihon va darslar paytida kamera orqali nazorat qilinishiga roziman.';
+      'Kamera (yurist tekshirishi uchun qoralama): faqat nazoratli imtihonda ruxsat bersam ishlaydi. '
+      "Rasm, video va yuz shabloni saqlanmaydi. O'qituvchi faqat hodisalarni ko'radi.";
   static const consentData =
       "Ma'lumotlar: telefon raqamim va foydalanish ma'lumotlarim xizmat ko'rsatish va "
       'kontentni himoya qilish uchun qayta ishlanishiga roziman.';

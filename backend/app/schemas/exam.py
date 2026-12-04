@@ -50,6 +50,13 @@ class ExamIn(BaseModel):
     shuffle_questions: bool | None = None
     shuffle_options: bool | None = None
     show_results: ResultTiming | None = None
+    proctoring_enabled: bool | None = None
+
+
+class StartIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    camera_consent: bool = False
 
 
 class AnswerIn(BaseModel):

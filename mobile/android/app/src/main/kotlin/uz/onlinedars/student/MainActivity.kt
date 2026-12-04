@@ -1,6 +1,8 @@
 package uz.onlinedars.student
 
+import android.Manifest
 import android.annotation.SuppressLint
+import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
@@ -11,6 +13,8 @@ import io.flutter.plugin.common.MethodChannel
 import java.security.MessageDigest
 
 class MainActivity : FlutterActivity() {
+    private var cameraResult: MethodChannel.Result? = null
+    private val cameraPermissionRequest = 615
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // Screenshots and screen recordings of the app come out black (lessons cannot be recorded
@@ -28,6 +32,28 @@ class MainActivity : FlutterActivity() {
                     result.notImplemented()
                 }
             }
+        // https://developer.android.com/training/permissions/requesting
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "uz.onlinedars.student/exam-camera")
+            .setMethodCallHandler { call, result ->
+                if (call.method != "requestPermission") {
+                    result.notImplemented()
+                } else if (checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
+                    result.success(true)
+                } else if (cameraResult != null) {
+                    result.success(false)
+                } else {
+                    cameraResult = result
+                    requestPermissions(arrayOf(Manifest.permission.CAMERA), cameraPermissionRequest)
+                }
+            }
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == cameraPermissionRequest) {
+            cameraResult?.success(grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED)
+            cameraResult = null
+        }
     }
 
     /** ANDROID_ID is stable for (device, user, app signing key) and survives reinstall.

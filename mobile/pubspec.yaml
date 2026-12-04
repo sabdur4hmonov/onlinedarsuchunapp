@@ -8,10 +8,12 @@ environment:
 
 # Kam va ishonchli kutubxonalar: har bir qo'shimcha paket — qo'shimcha xavf va xarajat.
 dependencies:
+  camera: ^0.12.2
   flutter:
     sdk: flutter
   # Tokenlar va iOS qurilma ID'si: Android Keystore / iOS Keychain
   flutter_secure_storage: ^9.2.2
+  google_mlkit_face_detection: ^1.0.3
   http: ^1.2.2
   livekit_client: ^2.14.0
   uuid: ^4.5.1

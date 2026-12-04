@@ -8,7 +8,7 @@ from sqlalchemy import select
 from app.api.deps import ClientIp, DbSession, TeacherAuth
 from app.models import Course, Exam, ExamAnswer, ExamAttempt, ExamOption, ExamQuestion, User
 from app.schemas.exam import ExamIn, GradeIn, QuestionIn, QuestionTextIn
-from app.services import exam_service as service, lesson_service
+from app.services import exam_service as service, lesson_service, proctoring
 from app.services.audit import AuditEvent, log_event
 
 router = APIRouter(prefix="/teacher", tags=["teacher exams"])
@@ -145,8 +145,9 @@ async def results_for(db, exam):
 async def attempts(exam_id: uuid.UUID, auth: TeacherAuth, db: DbSession):
     exam = await owned(db, auth, exam_id)
     rows = await results_for(db, exam)
-    output = [{**service.attempt_summary(attempt), "student_name": name, "score": attempt.score}
-              for attempt, name in rows]
+    summaries = await proctoring.summaries(db, [attempt.id for attempt, _ in rows])
+    output = [{**service.attempt_summary(attempt), "student_name": name, "score": attempt.score,
+               "risk": summaries.get(attempt.id, {})} for attempt, name in rows]
     await db.commit()
     return output
 
@@ -182,7 +183,8 @@ async def owned_attempt(db, auth, exam_id, attempt_id):
 async def attempt_detail(exam_id: uuid.UUID, attempt_id: uuid.UUID, auth: TeacherAuth, db: DbSession):
     exam, attempt = await owned_attempt(db, auth, exam_id, attempt_id)
     answers = await service.answers_for(db, attempt) if attempt.status != "in_progress" else {}
-    output = {**service.attempt_summary(attempt), "score": attempt.score, "answers": [
+    timeline = await proctoring.timeline(db, attempt.id)
+    output = {**service.attempt_summary(attempt), "score": attempt.score, "timeline": timeline, "answers": [
         {"question_id": q.id, "prompt": q.prompt, "max_points": q.points, "kind": q.kind,
          "points": answers[q.id].points, "text": answers[q.id].text, "option_ids": answers[q.id].option_ids}
         for q in exam.questions if q.id in answers

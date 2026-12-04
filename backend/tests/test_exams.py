@@ -8,7 +8,8 @@ from tests.conftest import create_course_with_student, create_teacher, login_and
 STUDENT = "+998902223333"
 
 
-async def setup_exam(client, db, *, visibility="after_submit", kinds=("single_choice", "short_text"), max_attempts=None):
+async def setup_exam(client, db, *, visibility="after_submit", kinds=("single_choice", "short_text"), max_attempts=None,
+                     proctoring=False):
     student = await register_student(client, STUDENT)
     teacher = await create_teacher(db)
     course = await create_course_with_student(db, teacher, student["id"])
@@ -21,7 +22,7 @@ async def setup_exam(client, db, *, visibility="after_submit", kinds=("single_ch
     response = await client.post(f"/teacher/courses/{course.id}/exams", headers=teacher_session.headers(), json={
         "title": "Nazorat", "opens_at": (now - timedelta(minutes=1)).isoformat(),
         "closes_at": (now + timedelta(minutes=5)).isoformat(), "duration_minutes": 30,
-        "show_results": visibility, "max_attempts": max_attempts,
+        "show_results": visibility, "max_attempts": max_attempts, "proctoring_enabled": proctoring,
     })
     assert response.status_code == 201, response.text
     exam = response.json()

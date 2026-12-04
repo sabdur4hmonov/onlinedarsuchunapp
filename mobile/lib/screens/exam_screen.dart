@@ -1,9 +1,11 @@
 import 'dart:async';
 
+import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
 
 import '../api/api_client.dart';
 import '../exams/exam_drafts.dart';
+import '../exams/exam_proctor.dart';
 import '../i18n/uz.dart';
 import 'courses_screen.dart' show ErrorView;
 
@@ -13,12 +15,14 @@ class ExamScreen extends StatefulWidget {
       required this.api,
       required this.title,
       this.examId,
-      this.attemptId});
+      this.attemptId,
+      this.cameraConsent = false});
 
   final ApiClient api;
   final String title;
   final String? examId;
   final String? attemptId;
+  final bool cameraConsent;
 
   @override
   State<ExamScreen> createState() => _ExamScreenState();
@@ -28,6 +32,7 @@ class _ExamScreenState extends State<ExamScreen> with WidgetsBindingObserver {
   Map<String, dynamic>? _attempt;
   ExamDrafts? _drafts;
   ExamCountdown? _clock;
+  ExamProctor? _proctor;
   Timer? _timer;
   Timer? _debounce;
   final _answers = <String, Map<String, dynamic>>{};
@@ -54,19 +59,27 @@ class _ExamScreenState extends State<ExamScreen> with WidgetsBindingObserver {
     WidgetsBinding.instance.removeObserver(this);
     _timer?.cancel();
     _debounce?.cancel();
+    _closeProctor();
     super.dispose();
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed && _open) unawaited(_tick());
+    if (state == AppLifecycleState.resumed && _open) {
+      _proctor?.foreground(true);
+      unawaited(_tick());
+    } else if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.hidden) {
+      _proctor?.foreground(false);
+    }
   }
 
   Future<void> _load() async {
     try {
       final id = widget.attemptId ?? _attempt?['id'] as String?;
       final attempt = id == null
-          ? await widget.api.startExam(widget.examId!)
+          ? await widget.api
+              .startExam(widget.examId!, cameraConsent: widget.cameraConsent)
           : await widget.api.examAttempt(id);
       final attemptId = attempt['id'] as String;
       final drafts = ExamDrafts.forAttempt(
@@ -98,7 +111,24 @@ class _ExamScreenState extends State<ExamScreen> with WidgetsBindingObserver {
         _loading = false;
       });
       _timer?.cancel();
+      _closeProctor();
       if (_open) {
+        _proctor = ExamProctor(
+            serverNow: DateTime.parse(attempt['server_now'] as String),
+            deadline: DateTime.parse(attempt['deadline_at'] as String),
+            config: attempt['proctoring_config'] as Map<String, dynamic>?,
+            send: (events) => widget.api.uploadExamEvents(attemptId, events),
+            onChanged: () {
+              if (mounted) setState(() {});
+            });
+        if (WidgetsBinding.instance.lifecycleState ==
+                AppLifecycleState.paused ||
+            WidgetsBinding.instance.lifecycleState ==
+                AppLifecycleState.hidden) {
+          _proctor?.foreground(false);
+        } else {
+          _proctor?.updateCamera();
+        }
         _timer = Timer.periodic(
             const Duration(seconds: 1), (_) => unawaited(_tick()));
         unawaited(_flush());
@@ -113,6 +143,12 @@ class _ExamScreenState extends State<ExamScreen> with WidgetsBindingObserver {
     }
   }
 
+  void _closeProctor() {
+    final proctor = _proctor;
+    _proctor = null;
+    if (proctor != null) unawaited(proctor.close());
+  }
+
   Future<void> _tick() async {
     if (!mounted || !_open) return;
     setState(() {});
@@ -120,6 +156,7 @@ class _ExamScreenState extends State<ExamScreen> with WidgetsBindingObserver {
       if (!_submitting && (_drafts?.count ?? 0) > 0) await _flush();
       return;
     }
+    _closeProctor();
     if (_checkingDeadline) return;
     _checkingDeadline = true;
     try {
@@ -185,8 +222,14 @@ class _ExamScreenState extends State<ExamScreen> with WidgetsBindingObserver {
     setState(() => _submitting = true);
     try {
       await _drafts!.flush();
+      _proctor?.finishObservations();
+      final flush = _proctor?.flush();
+      if (flush != null) {
+        await flush.timeout(const Duration(seconds: 2), onTimeout: () {});
+      }
       final result = await widget.api.submitExam(_attemptId);
       _timer?.cancel();
+      _closeProctor();
       if (mounted) {
         setState(() {
           _notice = null;
@@ -232,6 +275,7 @@ class _ExamScreenState extends State<ExamScreen> with WidgetsBindingObserver {
   }
 
   Widget _questions(BuildContext context) {
+    final camera = _proctor?.camera;
     final remaining = _clock!.remaining;
     final seconds = (remaining.inMilliseconds + 999) ~/ 1000;
     final questions =
@@ -239,6 +283,17 @@ class _ExamScreenState extends State<ExamScreen> with WidgetsBindingObserver {
     return ListView(padding: const EdgeInsets.all(16), children: [
       Text(S.examRemaining(seconds),
           style: Theme.of(context).textTheme.titleLarge),
+      if (camera != null)
+        Align(
+            alignment: Alignment.centerRight,
+            child: SizedBox(
+                width: 92,
+                height: 124,
+                child: ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: CameraPreview(camera)))),
+      if (_proctor?.cameraError == true) const Text(S.examCameraInterrupted),
+      if (_proctor?.deliveryError == true) const Text(S.examEventsOffline),
       if (remaining == Duration.zero) const Text(S.examCheckingResult),
       if (_notice != null)
         Text(_notice!,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../api/api_client.dart';
+import '../exams/exam_proctor.dart';
 import '../i18n/uz.dart';
 import 'courses_screen.dart' show ErrorView;
 import 'exam_screen.dart';
@@ -24,12 +25,40 @@ class _ExamsListScreenState extends State<ExamsListScreen> {
   }
 
   Future<void> _open(Map<String, dynamic> exam, {String? attemptId}) async {
+    final needsConsent =
+        attemptId == null && exam['proctoring_enabled'] == true;
+    if (needsConsent) {
+      final agreed = await showDialog<bool>(
+          context: context,
+          builder: (context) => AlertDialog(
+                title: const Text(S.examCameraTitle),
+                content: const Text(S.examCameraCollects),
+                actions: [
+                  TextButton(
+                      onPressed: () => Navigator.pop(context, false),
+                      child: const Text(S.bindCancel)),
+                  FilledButton(
+                      onPressed: () => Navigator.pop(context, true),
+                      child: const Text(S.consentAccept)),
+                ],
+              ));
+      if (!mounted || agreed != true) return;
+      final allowed = await ExamProctor.requestPermission();
+      if (!mounted) return;
+      if (!allowed) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(const SnackBar(content: Text(S.examCameraDenied)));
+        return;
+      }
+    }
+    if (!mounted) return;
     await Navigator.of(context).push<void>(MaterialPageRoute(
         builder: (_) => ExamScreen(
               api: widget.api,
               title: exam['title'] as String,
               examId: exam['id'] as String,
               attemptId: attemptId,
+              cameraConsent: needsConsent,
             )));
     if (mounted) await _reload();
   }

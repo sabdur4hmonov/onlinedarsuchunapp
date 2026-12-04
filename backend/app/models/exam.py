@@ -23,6 +23,7 @@ class Exam(Base):
     shuffle_questions: Mapped[bool] = mapped_column(Boolean)
     shuffle_options: Mapped[bool] = mapped_column(Boolean)
     show_results: Mapped[str] = mapped_column(String(16))
+    proctoring_enabled: Mapped[bool] = mapped_column(Boolean, server_default=text('false'))
     questions: Mapped[list["ExamQuestion"]] = relationship(
         cascade="all, delete-orphan", lazy="selectin", order_by="ExamQuestion.position"
     )
@@ -71,6 +72,7 @@ class ExamAttempt(Base):
     status: Mapped[str] = mapped_column(String(16))
     started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     deadline_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    camera_consent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     submitted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     score: Mapped[float | None] = mapped_column(Float)
     order: Mapped[dict[str, list[str]]] = mapped_column("question_order", JSONB)
@@ -86,3 +88,15 @@ class ExamAnswer(Base):
     option_ids: Mapped[list[str]] = mapped_column(JSONB, default=list)
     text: Mapped[str | None] = mapped_column(Text)
     points: Mapped[int | None] = mapped_column(Integer)
+
+
+class ExamProctoringEvent(Base):
+    __tablename__ = "exam_proctoring_events"
+    __table_args__ = (Index("ix_proctoring_attempt_timeline", "attempt_id", "started_at"),)
+
+    attempt_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("exam_attempts.id", ondelete="CASCADE"), primary_key=True)
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True)
+    event_type: Mapped[str] = mapped_column(String(32))
+    started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    duration_ms: Mapped[int] = mapped_column(Integer)
+    details: Mapped[dict[str, int]] = mapped_column(JSONB)

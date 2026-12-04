@@ -19,7 +19,7 @@ def invalid(code, message, status=409):
 
 def public_exam(exam):
     return {field: getattr(exam, field) for field in (
-        "id", "course_id", "title", "description", "opens_at", "closes_at", "duration_minutes",
+        "id", "course_id", "title", "description", "opens_at", "closes_at", "duration_minutes", "proctoring_enabled",
     )}
 
 
@@ -97,7 +97,7 @@ async def student_attempt(db, attempt_id, auth):
     return attempt, exam
 
 
-async def start(db, exam_id, auth):
+async def start(db, exam_id, auth, *, camera_consent=False):
     # Serialize starts across courses for a student and against the teacher's exam edits.
     # https://docs.sqlalchemy.org/en/20/core/selectable.html#sqlalchemy.sql.expression.Select.with_for_update
     await db.scalar(select(User.id).where(User.id == auth.user.id).with_for_update())
@@ -128,6 +128,10 @@ async def start(db, exam_id, auth):
             await db.commit()
         raise invalid("exam_attempts_exhausted", "Imtihon urinishlari tugagan")
 
+    if exam.proctoring_enabled and not camera_consent:
+        if active:
+            await db.commit()
+        raise invalid("exam_camera_consent_required", "Imtihonni boshlash uchun kamera nazoratiga rozilik bering", 403)
     rng = random.SystemRandom()
     question_ids = [str(question.id) for question in exam.questions]
     if exam.shuffle_questions:
@@ -141,12 +145,16 @@ async def start(db, exam_id, auth):
     attempt = ExamAttempt(
         exam_id=exam.id, student_id=auth.user.id, session_id=auth.session.id, device_id=auth.session.device_id,
         number=count + 1, status="in_progress", started_at=at,
+        camera_consent_at=at if exam.proctoring_enabled else None,
         deadline_at=min(at + timedelta(minutes=exam.duration_minutes), exam.closes_at), order=order,
     )
     db.add(attempt)
     await db.flush()
     log_event(db, AuditEvent.EXAM_STARTED, user_id=auth.user.id, course_id=exam.course_id,
               exam_id=exam.id, attempt_id=attempt.id)
+    if attempt.camera_consent_at:
+        log_event(db, AuditEvent.EXAM_CAMERA_CONSENT, user_id=auth.user.id, course_id=exam.course_id,
+                  exam_id=exam.id, attempt_id=attempt.id)
     return attempt, exam
 
 
@@ -225,7 +233,7 @@ def attempt_summary(attempt):
 
 
 async def student_view(db, attempt, exam, *, include_questions):
-    data = {**attempt_summary(attempt), "server_now": now()}
+    data = {**attempt_summary(attempt), "server_now": now(), "proctoring_enabled": exam.proctoring_enabled}
     if include_questions and attempt.status == "in_progress":
         questions = {str(question.id): question for question in exam.questions}
         answers = await answers_for(db, attempt)

@@ -61,6 +61,8 @@ class AuditEvent(enum.StrEnum):
     EXAM_SUBMITTED = "exam_submitted"
     EXAM_EXPIRED = "exam_expired"
     EXAM_GRADED = "exam_graded"
+    EXAM_CAMERA_CONSENT = "exam_camera_consent"
+    EXAM_PROCTORING_EVENTS = "exam_proctoring_events"
 
 
 def log_event(

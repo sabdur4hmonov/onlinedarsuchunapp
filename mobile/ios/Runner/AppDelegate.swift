@@ -1,3 +1,4 @@
+import AVFoundation
 import Flutter
 import UIKit
 
@@ -25,6 +26,17 @@ import UIKit
     }
     let changes = FlutterEventChannel(name: "uz.onlinedars.student/screen/events", binaryMessenger: messenger)
     changes.setStreamHandler(screenCapture)
+    // https://developer.apple.com/documentation/avfoundation/avcapturedevice/requestaccess(for:completionhandler:)
+    let camera = FlutterMethodChannel(name: "uz.onlinedars.student/exam-camera", binaryMessenger: messenger)
+    camera.setMethodCallHandler { call, result in
+      guard call.method == "requestPermission" else {
+        result(FlutterMethodNotImplemented)
+        return
+      }
+      AVCaptureDevice.requestAccess(for: .video) { granted in
+        DispatchQueue.main.async { result(granted) }
+      }
+    }
   }
 }
 

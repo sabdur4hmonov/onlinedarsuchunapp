@@ -15,9 +15,12 @@ type Exam = {
   id: string; title: string; description: string; opens_at: string; closes_at: string;
   duration_minutes: number; max_attempts: number; pass_score_percent: number;
   shuffle_questions: boolean; shuffle_options: boolean; show_results: Timing;
-  locked: boolean; questions: Question[];
+  locked: boolean; questions: Question[]; proctoring_enabled: boolean;
 };
-type Attempt = { id: string; number: number; student_name: string; status: keyof typeof t.exams.status; score: number | null };
+type ProctorType = keyof typeof t.exams.proctorEvents;
+type Risk = Partial<Record<ProctorType, { count: number; duration_ms: number }>>;
+type Event = { id: string; event_type: ProctorType; started_at: string; duration_ms: number; details: Record<string, number> };
+type Attempt = { id: string; number: number; student_name: string; status: keyof typeof t.exams.status; score: number | null; risk: Risk };
 type Answer = { question_id: string; kind: Kind; prompt: string; text: string | null; max_points: number; points: number | null };
 
 const fieldClass = "w-full rounded-md border bg-background px-3 py-2 text-sm";
@@ -40,6 +43,7 @@ function ExamForm({ exam, submit, close }: { exam?: Exam; submit: (body: unknown
         pass_score_percent: number("pass_score_percent"), show_results: data.get("show_results") || null,
         shuffle_questions: data.get("shuffle_questions") === "default" ? null : data.get("shuffle_questions") === "yes",
         shuffle_options: data.get("shuffle_options") === "default" ? null : data.get("shuffle_options") === "yes",
+        proctoring_enabled: data.get("proctoring_enabled") === "default" ? null : data.get("proctoring_enabled") === "yes",
       }),
     });
   }
@@ -60,7 +64,7 @@ function ExamForm({ exam, submit, close }: { exam?: Exam; submit: (body: unknown
             <option value="">{t.exams.default}</option>
             {Object.entries(t.exams.timing).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
           </select></label>
-          {(["shuffle_questions", "shuffle_options"] as const).map((name) => (
+          {(["shuffle_questions", "shuffle_options", "proctoring_enabled"] as const).map((name) => (
             <label key={name}>{t.exams[name]}<select name={name} className={fieldClass} defaultValue={exam ? (exam[name] ? "yes" : "no") : "default"}>
               <option value="default">{t.exams.default}</option><option value="yes">{t.exams.yes}</option><option value="no">{t.exams.no}</option>
             </select></label>
@@ -111,7 +115,7 @@ function ExamResults({ base }: { base: string }) {
   const { data, error, mutate } = useSWR<Attempt[]>(base + "/attempts", fetcher);
   const [selected, setSelected] = useState<string>();
   const [gradeError, setGradeError] = useState("");
-  const detail = useSWR<{ answers: Answer[] }>(selected ? base + "/attempts/" + selected : null, fetcher);
+  const detail = useSWR<{ answers: Answer[]; timeline: Event[] }>(selected ? base + "/attempts/" + selected : null, fetcher);
   async function grade(question: Answer, points: number) {
     try {
       await api(base + "/attempts/" + selected + "/grades/" + question.question_id, { method: "PUT", json: { points } });
@@ -125,14 +129,28 @@ function ExamResults({ base }: { base: string }) {
     <section className="grid gap-3">
       <a className="w-fit underline" href={"/api/bff" + base + "/attempts/export"} download="exam-results.csv">{t.exams.export}</a>
       <div className="overflow-x-auto"><table className="w-full text-left text-sm">
-        <thead><tr><th>{t.students.name}</th><th>{t.exams.attempt}</th><th>{t.exams.state}</th><th>{t.exams.score}</th></tr></thead>
+        <thead><tr><th>{t.students.name}</th><th>{t.exams.attempt}</th><th>{t.exams.state}</th><th>{t.exams.score}</th><th>{t.exams.risk}</th></tr></thead>
         <tbody>{data.map(row => <tr className="border-t" key={row.id}>
           <td><Button size="sm" variant="link" onClick={() => setSelected(row.id)}>{row.student_name}</Button></td>
           <td>{row.number}</td><td>{t.exams.status[row.status]}</td><td>{row.score == null ? "–" : row.score + "%"}</td>
+          <td>{Object.values(row.risk).length > 0 && <span className="rounded border px-2 py-1" title={t.exams.review}>
+            {Object.values(row.risk).reduce((count, item) => count + item.count, 0)} {t.exams.events}
+          </span>}</td>
         </tr>)}</tbody>
       </table></div>
       {!data.length && <p>{t.app.empty}</p>}
       {(gradeError || detail.error) && <p role="alert">{gradeError || detail.error?.message}</p>}
+      {detail.data && <section className="grid gap-2 rounded-md border p-3">
+        <h3 className="font-medium">{t.exams.timeline}</h3>
+        {detail.data.timeline.length === 0 && <p>{t.app.empty}</p>}
+        <ul>{detail.data.timeline.map(event => <li className="flex flex-wrap gap-2 border-b py-2 text-sm" key={event.id}>
+          <time dateTime={event.started_at}>{new Date(event.started_at).toLocaleString("uz-UZ")}</time>
+          <span>{t.exams.proctorEvents[event.event_type]}</span>
+          <span>{(event.duration_ms / 1000).toFixed(1)} s</span>
+          {Object.entries(event.details).map(([key, value]) =>
+            <span key={key}>{t.exams.proctorDetails[key as keyof typeof t.exams.proctorDetails]} {value}</span>)}
+        </li>)}</ul>
+      </section>}
       {detail.data?.answers.filter(answer => answer.kind === "short_text" && answer.text?.trim()).map(answer => (
         <form key={answer.question_id} className="grid gap-2 rounded-md border p-3" onSubmit={e => {
           e.preventDefault(); void grade(answer, Number(new FormData(e.currentTarget).get("points")));

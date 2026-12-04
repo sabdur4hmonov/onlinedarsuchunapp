@@ -1,14 +1,19 @@
 import uuid
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Request
+from pydantic import ValidationError
 from sqlalchemy import select
 
 from app.api.deps import ContentAuth, DbSession
 from app.models import Exam, ExamAttempt
-from app.schemas.exam import AnswerIn
-from app.services import exam_service as service
+from app.core.config import get_settings
+from app.core.rate_limit import SlidingWindowRateLimiter
+from app.schemas.exam import AnswerIn, StartIn
+from app.schemas.proctoring import ProctoringBatch
+from app.services import exam_service as service, proctoring
 
 router = APIRouter(tags=["student exams"])
+proctor_limit = SlidingWindowRateLimiter(get_settings().proctor_batches_per_minute, 60, namespace="exam-proctor")
 
 
 @router.get("/courses/{course_id}/exams")
@@ -38,9 +43,11 @@ async def list_exams(course_id: uuid.UUID, auth: ContentAuth, db: DbSession):
 
 
 @router.post("/exams/{exam_id}/start")
-async def start_attempt(exam_id: uuid.UUID, auth: ContentAuth, db: DbSession):
-    attempt, exam = await service.start(db, exam_id, auth)
+async def start_attempt(exam_id: uuid.UUID, auth: ContentAuth, db: DbSession, body: StartIn | None = None):
+    attempt, exam = await service.start(db, exam_id, auth, camera_consent=bool(body and body.camera_consent))
     output = await service.student_view(db, attempt, exam, include_questions=True)
+    if exam.proctoring_enabled and attempt.status == "in_progress":
+        output["proctoring_config"] = proctoring.config()
     await db.commit()
     return output
 
@@ -49,6 +56,8 @@ async def start_attempt(exam_id: uuid.UUID, auth: ContentAuth, db: DbSession):
 async def read_attempt(attempt_id: uuid.UUID, auth: ContentAuth, db: DbSession):
     attempt, exam = await service.student_attempt(db, attempt_id, auth)
     output = await service.student_view(db, attempt, exam, include_questions=True)
+    if exam.proctoring_enabled and attempt.status == "in_progress":
+        output["proctoring_config"] = proctoring.config()
     await db.commit()
     return output
 
@@ -70,6 +79,23 @@ async def submit_attempt(attempt_id: uuid.UUID, auth: ContentAuth, db: DbSession
     output = await service.student_view(db, attempt, exam, include_questions=False)
     await db.commit()
     return output
+
+
+@router.post("/exam-attempts/{attempt_id}/events")
+async def exam_events(attempt_id: uuid.UUID, auth: ContentAuth, db: DbSession, request: Request):
+    if not await proctor_limit.hit(str(auth.user.id)):
+        raise service.invalid("exam_event_rate", "Hodisa so'rovlari ko'paydi. Keyinroq qayta urinib ko'ring", 429)
+    body = bytearray()
+    async for part in request.stream():
+        if len(body) + len(part) > 16_384:
+            raise service.invalid("exam_events_too_large", "Hodisalar hajmi chegaradan oshdi", 413)
+        body.extend(part)
+    try:
+        batch = ProctoringBatch.model_validate_json(body)
+    except ValidationError:
+        raise service.invalid("exam_event_invalid", "Hodisalar shakli noto'g'ri", 422) from None
+    attempt, exam = await service.student_attempt(db, attempt_id, auth)
+    return await proctoring.add_events(db, exam, attempt, batch)
 
 
 @router.get("/exam-attempts/{attempt_id}/result")
