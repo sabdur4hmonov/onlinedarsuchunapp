@@ -1,12 +1,14 @@
 # mobile — Online Dars o'quvchi ilovasi (Flutter)
 
-3-bosqich, 1-qism: login, qurilma bog'lash, rozilik, kurslarim, kurs ichidagi darslar va jonli darslar ro'yxati.
-Video pleer va jonli darsga qo'shilish — keyingi qismlarda.
+Ilovada kirish, qurilma bog'lash, rozilik, kurslar, HLS video darslari va LiveKit jonli darslarini
+tomosha qilish mavjud. Video dars va jonli efirda telefon raqami va o'quvchi ID'si ko'chib
+turadigan watermark sifatida ko'rsatiladi.
 
 ## Birinchi marta sozlash
 
 Android/iOS papkalari repoda bor (`flutter create` bilan yaratilgan, ilova nomi "Online Dars",
-paket `uz.onlinedars.student`). Toza klondan keyin:
+paket `uz.onlinedars.student`). Flutter 3.47 yoki yangirog'i kerak. Android loyihasida
+minimal API 24, iOS loyihasida minimal versiya 15. Toza klondan keyin:
 
 ```bash
 cd mobile
@@ -30,7 +32,27 @@ flutter run
 flutter run --dart-define=API_BASE_URL=http://<kompyuter-Wi-Fi-IP>:8000
 ```
 
-Debug build `http://` ga ruxsat beradi (`android/app/src/debug/AndroidManifest.xml`). Release faqat `https://`.
+Android debug build'da `http://` ga ruxsat bor (`android/app/src/debug/AndroidManifest.xml`).
+iOS lokal tarmoq uchun ATS'dagi `NSAllowsLocalNetworking` dan foydalanadi. Qurilmada lokal
+serverni `.local` host nomi orqali ko'rsating. Ishlab chiqarishda backend uchun HTTPS va LiveKit
+uchun WSS ishlating.
+
+### Video va jonli efirni sinash
+
+1. Backend'ni `VIDEO_PROVIDER=mock` va [Bip Bop HLS namunasiga](https://devstreaming-cdn.apple.com/videos/streaming/examples/bipbop_16x9/bipbop_16x9_variant.m3u8)
+   ishora qiladigan `MOCK_HLS_URL` bilan ishga tushiring. Panelda demo kursga video dars qo'shing,
+   uni tayyor holatga o'tkazing va demo o'quvchini kursga yozing. Bunny kutubxonasi orqali
+   tekshirish uchun [backend qo'llanmasidagi 4.3-bo'limni](../backend/README.md#43-bunny-stream) bajaring.
+2. O'quvchi sifatida kiring, qurilmani bog'lang, rozilik bering va video darsni oching.
+   Ijro etish, vaqt bo'yicha o'tish, to'liq ekran va watermarkni tekshiring. VdoCipher darsi
+   uchun ilova Premium pleer kerakligini bildiradi.
+3. [Backend qo'llanmasidagi 5.2-bo'lim](../backend/README.md#52-lokal-livekit-docker)
+   bo'yicha LiveKit'ni ishga tushiring. `LIVEKIT_URL` o'quvchi qurilmasidan ochilishi kerak.
+   Android emulator uchun host manzili `10.0.2.2`. Backend LiveKit chaqiruvlari uchun
+   `LIVEKIT_API_URL` ni alohida sozlash mumkin.
+4. Paneldan efirni boshlang va ilovada kurs ro'yxatini yangilang. Faqat efirdagi darsni
+   bosish mumkin. O'quvchi o'qituvchining ovozi, kamerasi va ekran ulashuvini qabul qiladi.
+   Efir tugaganda ilova kursga qaytadi.
 
 ## Tuzilishi
 
@@ -42,12 +64,13 @@ Debug build `http://` ga ruxsat beradi (`android/app/src/debug/AndroidManifest.x
 | `lib/device/device_identity.dart` | Qurilma ID'si. Android: `ANDROID_ID` ning SHA-256 xeshi (qayta o'rnatishda o'zgarmaydi). iOS: Keychain'dagi UUID |
 | `android/.../MainActivity.kt` | `FLAG_SECURE` (skrinshot va ekran yozuvi qora chiqadi) + qurilma ID kanali |
 | `lib/i18n/uz.dart` | Barcha matnlar |
-| `lib/screens/` | Login, kurslar, kurs, rozilik |
+| `lib/screens/` | Login, kurslar, rozilik, HLS pleeri va LiveKit tomoshabin ekrani |
+| `lib/widgets/watermark_overlay.dart` | HLS va jonli videodagi qimirlovchi watermark |
 
 ## Himoya (bepul qatlamlar)
 
-- **Ekran yozuvi**: Android'da `FLAG_SECURE` butun ilova uchun. iOS uchun ekran yozuvini aniqlab videoni
-  yashirish — pleer qismida qo'shiladi.
+- **Ekran yozuvi**. Android'da `FLAG_SECURE` butun ilovaga qo'llanadi. iOS'da ekran yozuvi
+  yoki akslantirish aniqlansa, HLS pleeri videoni yashiradi va pauzaga o'tadi.
 - **Qurilma**: akkauntga ko'pi bilan 2 ta qurilma, bog'lash faqat o'quvchi roziligi bilan (backend qoidasi).
 - **Sessiya**: boshqa qurilmadan kirilsa, bu yerda sessiya tugaydi va login sahifasi ochiladi.
 
@@ -55,5 +78,4 @@ Debug build `http://` ga ruxsat beradi (`android/app/src/debug/AndroidManifest.x
 
 - Android'da `ANDROID_ID` ilova imzo kaliti bilan bog'liq: debug va release build'lar **har xil** ID beradi
   (sinovda bitta telefon 2 ta qurilma o'rnini egallashi mumkin — o'qituvchi panelidan reset qilinadi).
-- iOS'da lokal `http://` uchun `Info.plist` ga `NSAppTransportSecurity` → `NSAllowsLocalNetworking` kerak bo'ladi.
 - Rozilik matnlari (`lib/i18n/uz.dart`) vaqtinchalik — yakuniy matn yurist bilan kelishilishi kerak.

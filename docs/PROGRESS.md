@@ -14,7 +14,7 @@ Oxirgi yangilanish: 2026-12-04
 | 2A | Xavfsizlik tuzatishlari (1 qurilma = 1 akkaunt, refresh reuse) + video darslar, VdoCipher (`VideoProvider`) | ✅ Tayyor |
 | 2B | O'qituvchi web paneli (`teacher-panel/`, Next.js) | ✅ Tayyor |
 | 2C | Jonli darslar (LiveKit) + avtomatik yozib olish → video dars | ✅ Tayyor |
-| 3 | Flutter student ilovasi (`mobile/`) | 🟡 Jarayonda (1-qism tayyor) |
+| 3 | Flutter o'quvchi ilovasi (`mobile/`) | 🟡 A–E kodi tayyor, qurilma va provayder tekshiruvlari qolgan |
 | 4 | Imtihonlar | ⬜ Boshlanmagan |
 | 5 | ML kamera nazorati | ⬜ Boshlanmagan |
 | 6 | To'lov | ⬜ Boshlanmagan |
@@ -23,10 +23,11 @@ Oxirgi yangilanish: 2026-12-04
 
 Qabul qilingan qarorlar (2026-12-02/03, foydalanuvchi bilan):
 - Klient — **Flutter native ilova** (Telegram Mini App ko'rib chiqildi, lekin ekran yozuvini bloklay olmaydi).
-- **Eng arzon yo'l**: pullik DRM o'rniga bepul himoya qatlamlari — Android `FLAG_SECURE`, watermark
-  (telefon raqam + ID), qurilma/sessiya qoidalari. Video uchun arzon HLS provayder (Bunny Stream, AES-128)
-  `VideoProvider` sifatida qo'shiladi; VdoCipher "Premium" variant bo'lib qoladi.
-- Minimal kutubxonalar: `http`, `flutter_secure_storage`, `uuid`. State — oddiy `ChangeNotifier`.
+- Himoya qatlamlari — Android `FLAG_SECURE`, iOS'da ekran yozuvi paytidagi pauza, watermark
+  (telefon raqami va ID), qurilma va sessiya qoidalari. Flutter uchun Bunny HLS havolasi CDN tokeni bilan
+  imzolanadi. VdoCipher darslari Premium pleerni talab qiladi.
+- Ilova `http`, `flutter_secure_storage` va `uuid` kutubxonalariga qo'shimcha ravishda video
+  uchun `video_player`, jonli efir uchun `livekit_client` ishlatadi. Holat `ChangeNotifier` bilan boshqariladi.
 
 1-qism (tayyor, tekshirilgan):
 - `lib/api/api_client.dart`: `X-Device-ID` har so'rovda, single-flight refresh, eskirgan token bilan
@@ -40,8 +41,6 @@ Qabul qilingan qarorlar (2026-12-02/03, foydalanuvchi bilan):
 - 2026-12-03 foydalanuvchi kompyuterida: `flutter analyze` toza (2 ta lint eslatma tuzatildi),
   `flutter test` — 11/11 o'tdi. `flutter create` bilan android/ios papkalari yaratildi va commit qilindi;
   release manifest'ga `INTERNET` qo'shildi, ilova nomi "Online Dars".
-- AI sessiyasi muhitida Flutter SDK yo'q (`storage.googleapis.com`, `pub.dev` bloklangan) va `git push`
-  bloklangan → analyze/test va push foydalanuvchi kompyuterida qilinadi.
 
 2026-12-04, A-qism: backend Bunny Stream'ni tanlaydi, TUS yuklash imzosi va butun video papkasi
 uchun muddatli HLS URL beradi. Bunny webhook'ida URL tokeni, imzo va kutubxona ID'si tekshiriladi,
@@ -71,22 +70,30 @@ Lokal LiveKit sinovida Android tomoshabin hech qanday trek yubormadi. Sinov efir
 o'qituvchi kamera, ovoz va ekran treklarini yubordi, Android video dekoderi ishga tushdi.
 Backend efirni yopganda Android kurs tarkibini qayta so'radi.
 
-Qayerda turibman. A–D amalga oshirildi. E-qismda iOS lokal tarmoq ATS sozlamasi, README
-hujjatlari va yakuniy tekshiruvlar qolgan.
+2026-12-04, E-qism. iOS `Info.plist` da ATS faqat lokal tarmoqqa ruxsat beradi.
+Plist o'qib tekshirildi. Asosiy va mobil README ishga tushirish hamda sinov qadamlari bilan yangilandi.
+Yakuniy sinovlar. Backend `pytest` 108/108, panel Playwright 12/12 va Flutter testlari
+18/18 o'tdi. `flutter analyze` toza. Panelning yakuniy urinishlaridan birida kutish vaqti
+tugadi, keyingisida Next.js xavfsizlik ogohlantirishi build'ni to'xtatdi. Takroriy ishga
+tushirishda barcha 12 ta E2E sinovi o'tdi.
+
+Android emulatorda demo kirish, qurilmani bog'lash va rozilik tasdiqlandi. HLS darsi
+ochildi, Media3 video va audio dekoderlarini ishga tushirdi. Ijro, vaqt bo'yicha o'tish va
+fondan qaytish holatini emulator interfeysi bilan to'liq tasdiqlash imkoni bo'lmadi.
+Jonli dars tugagach ilova kursga qaytgani tasdiqlandi.
+
+Qayerda turibman. A–E o'zgarishlari yozildi. 3-bosqichni yopish uchun iOS qurilmasidagi
+sinov, haqiqiy Bunny kutubxonasi va Android pleerining qo'lda tekshiruvi qolgan.
 
 ## Keyingi aniq qadamlar
 
-> 2026-12-04: qolgan 3-bosqich ishlari to'liq topshiriq sifatida `docs/CODEX_TASK.md` ga yozildi
-> (A: backend Bunny provayder, B: panel TUS upload, C: ilova video pleer + watermark, D: jonli dars,
-> E: yakunlash). Ishni shu fayl bo'yicha, qismlar tartibida davom ettir.
-
-1. Emulator'da demo akkaunt bilan login -> bind -> rozilik -> kurslar oqimini qo'lda tekshirish.
-2. Backend: arzon video provayder (`app/services/video/bunny.py`, Bunny Stream, AES-128 HLS) —
-   `VIDEO_PROVIDER` orqali tanlanadi; `PlaybackOut` ga HLS URL varianti qo'shiladi (VdoCipher `otp` bilan
-   birga ishlashi kerak).
-3. Ilova: video pleer (HLS) + suzib yuruvchi watermark; iOS'da ekran yozuvini aniqlab videoni yashirish.
-4. Ilova: jonli darsga qo'shilish (`livekit_client`, subscribe-only, `client_options`, watermark).
-5. Release tayyorgarligi: iOS ATS, ilova ikonkasi, imzo kaliti.
+1. Android'ning o'zida yoki tezkor emulatorda `MOCK_HLS_URL` bilan darsni oching. Ijro,
+   ±10 soniya, to'liq ekran, watermark va fondan qaytish paytida pauzani tekshiring.
+2. Xcode mavjud Mac'da iOS ilovasini qurilishga tayyorlang va iPhone'da lokal tarmoqni hamda HLS
+   vaqtida ekran yozuvi boshlanganida video yopilib, ijro pauzaga o'tishini tekshiring.
+3. Sinov Bunny kutubxonasini [backend yo'riqnomasi](../backend/README.md#43-bunny-stream) bo'yicha
+   sozlang. Paneldan TUS bilan sinov videosini yuklang. Imzolangan webhook, HLS ijrosi va
+   jonli efir mp4 yozuvining URL Fetch orqali Bunny'ga importini sinang.
 
 ## 2B bosqichi (o'qituvchi paneli) — tugagan, qisqa
 
