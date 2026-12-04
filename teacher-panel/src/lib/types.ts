@@ -40,7 +40,13 @@ export type Lesson = {
   created_at: string;
 };
 
-export type VideoUpload = { lesson: Lesson; upload_url: string; fields: Record<string, string> };
+export type VideoUpload = {
+  lesson: Lesson;
+  upload_url: string;
+  fields: Record<string, string>;
+  protocol?: "multipart_post" | "tus";
+  headers?: Record<string, string>;
+};
 
 export type LiveStatus = "scheduled" | "live" | "ended" | "cancelled";
 export type RecordingStatus = "none" | "recording" | "uploading" | "processing" | "ready" | "failed";

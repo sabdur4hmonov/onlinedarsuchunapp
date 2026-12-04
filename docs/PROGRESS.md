@@ -50,8 +50,14 @@ Yangi backend sinovlari 25/25 o'tdi. Haqiqiy Bunny kutubxonasida yuklash, HLS, w
 LiveKit yozuvini import qilish hali sinalmagan. Bunny hujjatlariga ko'ra MediaCage Basic
 faqat Embed View'da ishlaydi. Flutter uchun CDN tokenli bevosita HLS sozlamasi hujjatlashtirildi.
 
-Qayerda turibman: A-qism tayyor. Keyingi qadam B-qismda panelda `tus` upload'ni ulash,
-`BUNNY_UPLOAD_ORIGIN` ni CSP'ga qo'shish va Playwright sinovlarini ishga tushirish.
+2026-12-04, B-qism. Panel Bunny uchun TUS, VdoCipher va mock uchun multipart yuklashdan
+foydalanadi. Bunny yuklash origin'i `BUNNY_UPLOAD_ORIGIN` sozlanganda CSP'ga qo'shiladi.
+Playwright 12/12 o'tdi. Yangi sinov uzilgan TUS so'rovi offset orqali tiklanishini tekshirdi.
+Backendning to'liq pytest to'plami 108/108 o'tdi. Next.js 16.4.2 build vaqtida xavfsizlik
+ogohlantirishi chiqardi. Takroriy ishga tushirishda build va E2E yakunlandi.
+
+Qayerda turibman. A va B tayyor. C-qismda Flutter HLS pleeri, watermark va iOS ekran
+yozuvi uchun kanalni ishlab chiqish hamda Flutter sinovlarini bajarish kerak.
 
 ## Keyingi aniq qadamlar
 

@@ -14,6 +14,8 @@ const isHttps = (process.env.PANEL_ORIGIN ?? "").startsWith("https://");
 // Extra places the browser may connect to, space-separated: the LiveKit server (ws/wss)
 // and the video upload host (VdoCipher's storage, or the backend's mock upload in dev).
 const extraConnectSrc = (process.env.CSP_CONNECT_SRC ?? "").trim();
+const bunnyUploadUrl = process.env.BUNNY_UPLOAD_ORIGIN?.trim();
+const bunnyUploadOrigin = bunnyUploadUrl ? new URL(bunnyUploadUrl).origin : "";
 
 function contentSecurityPolicy(nonce: string): string {
   return [
@@ -24,7 +26,7 @@ function contentSecurityPolicy(nonce: string): string {
     "img-src 'self' blob: data:",
     "media-src 'self' blob: mediastream:",
     "font-src 'self'",
-    `connect-src 'self' ${extraConnectSrc}`.trim(),
+    ["connect-src 'self'", extraConnectSrc, bunnyUploadOrigin].filter(Boolean).join(" "),
     "worker-src 'self' blob:",
     "object-src 'none'",
     "base-uri 'self'",

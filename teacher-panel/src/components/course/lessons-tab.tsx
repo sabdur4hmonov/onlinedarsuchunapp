@@ -73,9 +73,9 @@ export function LessonsTab({ courseId }: { courseId: string }) {
     try {
       const creds = await api<VideoUpload>(`/teacher/lessons/${lesson.id}/video-upload`, { method: "POST" });
       mutate();
-      await uploadDirect(creds.upload_url, creds.fields, file, (percent) =>
+      await uploadDirect(creds, file, (percent) =>
         setProgress((p) => ({ ...p, [lesson.id]: percent })),
-      ).promise;
+      );
       setProgress((p) => ({ ...p, [lesson.id]: 100 }));
       await api(`/teacher/lessons/${lesson.id}/sync-status`, { method: "POST" });
       toast.success(t.lessons.uploadDone);

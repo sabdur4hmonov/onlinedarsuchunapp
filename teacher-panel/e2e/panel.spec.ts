@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 
+import { TUS_ORIGIN } from "../playwright.config";
 import {
   bindStudentPhone,
   createCourse,
@@ -136,6 +137,87 @@ test.describe("students", () => {
 });
 
 test.describe("video lessons", () => {
+  test("uploads directly over TUS and resumes after a failed PATCH", async ({ page, request }) => {
+    const content = Buffer.from("test video bytes");
+    let relayUrl = "";
+    let patches = 0;
+    let resumeChecks = 0;
+    const auth = {
+      AuthorizationSignature: "mock-signature",
+      AuthorizationExpire: "4102444800",
+      LibraryId: "133",
+      VideoId: "mock-video-id",
+    };
+    await page.route("**/video-upload", async (route) => {
+      const response = await route.fetch();
+      const credentials = await response.json();
+      relayUrl = credentials.upload_url;
+      await route.fulfill({
+        response,
+        json: { ...credentials, upload_url: `${TUS_ORIGIN}/tus`, protocol: "tus", fields: {}, headers: auth },
+      });
+    });
+
+    await page.route(`${TUS_ORIGIN}/tus**`, async (route) => {
+      const req = route.request();
+      const responseHeaders = {
+        "access-control-allow-origin": "http://localhost:3100",
+        "access-control-allow-headers": "*",
+        "access-control-allow-methods": "POST, HEAD, PATCH, OPTIONS",
+        "access-control-expose-headers": "Location, Upload-Offset, Upload-Length, Tus-Resumable",
+        "tus-resumable": "1.0.0",
+      };
+      if (req.method() === "OPTIONS") {
+        await route.fulfill({ status: 204, headers: responseHeaders });
+        return;
+      }
+      const headers = req.headers();
+      for (const [key, value] of Object.entries(auth)) expect(headers[key.toLowerCase()]).toBe(value);
+      expect(headers.accesskey).toBeUndefined();
+      if (req.method() === "POST") {
+        expect(headers["upload-length"]).toBe(String(content.length));
+        await route.fulfill({ status: 201, headers: { ...responseHeaders, location: "/tus/video" } });
+        return;
+      }
+      if (req.method() === "HEAD") {
+        resumeChecks++;
+        await route.fulfill({
+          status: 200,
+          headers: { ...responseHeaders, "upload-offset": "0", "upload-length": String(content.length) },
+        });
+        return;
+      }
+      expect(req.method()).toBe("PATCH");
+      expect(headers["upload-offset"]).toBe("0");
+      expect(req.postDataBuffer()).toEqual(content);
+      if (++patches === 1) {
+        await route.fulfill({ status: 503, headers: responseHeaders });
+        return;
+      }
+      // Let the real backend mock observe the completed transfer and advance its lesson.
+      expect((await request.post(relayUrl, { data: content })).status()).toBe(201);
+      await route.fulfill({
+        status: 204, headers: { ...responseHeaders, "upload-offset": String(content.length) },
+      });
+    });
+
+    const response = await page.goto("/login");
+    expect(response?.headers()["content-security-policy"]).toContain(TUS_ORIGIN);
+    await loginAsTeacher(page);
+    await createCourse(page, unique("TUS video"));
+    await page.getByTestId("tab-lessons").click();
+    await page.getByPlaceholder("Dars nomi").fill("TUS orqali yuklash");
+    await page.getByTestId("new-lesson").click();
+    const lesson = page.getByTestId("lesson-row");
+    await lesson.getByTestId("lesson-file").setInputFiles({
+      name: "dars.mp4", mimeType: "video/mp4", buffer: content,
+    });
+    await expect(page.getByText("Video yuklandi, qayta ishlanmoqda")).toBeVisible();
+    await expect(lesson.getByTestId("lesson-status")).toHaveText("Tayyor");
+    expect(patches).toBe(2);
+    expect(resumeChecks).toBe(1);
+  });
+
   test("create lessons, reorder by drag and drop, upload a video, delete", async ({ page }) => {
     await loginAsTeacher(page);
     await createCourse(page, unique("Ingliz tili"));

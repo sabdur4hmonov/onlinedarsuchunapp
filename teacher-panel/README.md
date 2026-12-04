@@ -55,6 +55,7 @@ Telefonlar va test parollari shu faylning boshida yozilgan; ularni hech qayerda 
 | `PANEL_ORIGIN` | Panelning ochiq manzili (CSRF tekshiruvi uchun) |
 | `COOKIE_SECURE` | `true` qoldiring. Faqat boshqa qurilmadan oddiy `http://IP` orqali sinashda `false` |
 | `CSP_CONNECT_SRC` | Brauzer ulanishi mumkin bo'lgan qo'shimcha manzillar: LiveKit (`ws://`/`wss://`) va video yuklash manzili |
+| `BUNNY_UPLOAD_ORIGIN` | Bunny TUS bilan yuklash uchun endpointning origin'i (sxema va host). Bunny ishlatilmasa bo'sh qoldiring |
 
 `.env.local` hech qachon GitHub'ga yuklanmaydi (`.gitignore` da).
 
@@ -113,6 +114,8 @@ npx playwright test -c playwright.real.config.ts
   bilan **ustidan yozishi** shart. Next.js mijoz yuborgan headerni o'zgartirmaydi.
   Backend'da `TRUSTED_PROXY_IPS` = panel serverining IP'si, `CORS_ALLOWED_ORIGINS` = panel manzili.
 - `CSP_CONNECT_SRC`: `wss://` LiveKit manzili va VdoCipher yuklash hosti.
+- Bunny ishlatilsa, `BUNNY_UPLOAD_ORIGIN` ni [Bunny TUS endpointiga](https://docs.bunny.net/stream/tus-resumable-uploads)
+  moslang. Uzilgan TUS so'rovi joriy yuklash ichida qayta uriniladi.
 - Refresh "bitta so'rov" himoyasi bitta Node jarayonining xotirasida. Bir nechta instance ishlatilsa —
   sticky session yoki umumiy xotira (Redis) kerak.
 - Build: `npm run build`, ishga tushirish: `npm run start`.

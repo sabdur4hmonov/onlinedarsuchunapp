@@ -12,6 +12,7 @@ import { defineConfig, devices } from "@playwright/test";
 const BACKEND_DIR = path.resolve(__dirname, "../backend");
 const PYTHON = path.join(BACKEND_DIR, ".venv", process.platform === "win32" ? "Scripts/python.exe" : "bin/python");
 export const BACKEND_URL = "http://127.0.0.1:8100";
+export const TUS_ORIGIN = "http://127.0.0.1:8121";
 const PANEL_URL = "http://localhost:3100";
 
 function e2eDatabaseUrl(): string {
@@ -43,6 +44,7 @@ export default defineConfig({
       env: {
         DATABASE_URL: e2eDatabaseUrl(),
         // Empty values override backend/.env -> every external service is mocked
+        VIDEO_PROVIDER: "mock",
         VDOCIPHER_API_SECRET: "",
         LIVEKIT_URL: "",
         LIVEKIT_API_KEY: "",
@@ -65,6 +67,7 @@ export default defineConfig({
         PANEL_ORIGIN: PANEL_URL,
         COOKIE_SECURE: "true",
         CSP_CONNECT_SRC: BACKEND_URL,
+        BUNNY_UPLOAD_ORIGIN: TUS_ORIGIN,
       },
     },
   ],
