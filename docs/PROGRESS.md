@@ -47,6 +47,10 @@ Qayerda turibman: 1-qism tayyor va testlardan o'tgan. Emulator'da qo'lda sinov h
 
 ## Keyingi aniq qadamlar
 
+> 2026-12-04: qolgan 3-bosqich ishlari to'liq topshiriq sifatida `docs/CODEX_TASK.md` ga yozildi
+> (A: backend Bunny provayder, B: panel TUS upload, C: ilova video pleer + watermark, D: jonli dars,
+> E: yakunlash). Ishni shu fayl bo'yicha, qismlar tartibida davom ettir.
+
 1. Emulator'da demo akkaunt bilan login -> bind -> rozilik -> kurslar oqimini qo'lda tekshirish.
 2. Backend: arzon video provayder (`app/services/video/bunny.py`, Bunny Stream, AES-128 HLS) —
    `VIDEO_PROVIDER` orqali tanlanadi; `PlaybackOut` ga HLS URL varianti qo'shiladi (VdoCipher `otp` bilan
