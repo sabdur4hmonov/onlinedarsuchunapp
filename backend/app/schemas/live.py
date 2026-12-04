@@ -4,6 +4,7 @@ from datetime import datetime
 from pydantic import AwareDatetime, BaseModel, Field, model_validator
 
 from app.models import LiveSessionStatus, RecordingStatus
+from app.schemas.watermark import WatermarkOut
 
 
 class LiveSessionCreate(BaseModel):
@@ -71,14 +72,6 @@ class TeacherLiveTokenOut(BaseModel):
     token: str
     expires_in: int
     client_options: ClientOptions
-
-
-class WatermarkOut(BaseModel):
-    """The app must draw this over the video (semi-transparent, moving every few seconds)."""
-
-    user_id: uuid.UUID
-    phone: str
-    text: str
 
 
 class StudentJoinOut(BaseModel):

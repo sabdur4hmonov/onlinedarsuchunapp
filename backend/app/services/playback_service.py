@@ -2,7 +2,7 @@
 
 By the time we get here, `get_current_auth` (rule 5) already proved: valid token,
 session not revoked, X-Device-ID matches the session, device still bound.
-This module adds the lesson-level checks and asks the provider for a short-lived OTP.
+This module adds the lesson-level checks and asks the provider for playback permission.
 """
 
 import uuid
@@ -14,6 +14,7 @@ from app.core.config import get_settings
 from app.core.errors import api_error
 from app.models import Course, Enrollment, EnrollmentStatus, Lesson, LessonStatus, User, UserSession
 from app.schemas.lesson import PlaybackOut
+from app.schemas.watermark import WatermarkOut
 from app.services import consent_service
 from app.services.audit import AuditEvent, log_event
 from app.services.video import VideoProvider, VideoProviderError, Watermark
@@ -100,11 +101,16 @@ async def issue_playback(
             message="Dars videosi hali tayyor emas",
         )
 
+    watermark = Watermark(user_id=str(user.id), phone=user.phone)
+    ttl = min(settings.playback_otp_ttl_seconds, 300)
+    if provider.playback_kind == "hls":
+        ttl = min(
+            max(0, lesson.duration_seconds or 0) + settings.bunny_playback_extra_seconds,
+            settings.bunny_playback_max_seconds,
+        )
     try:
         credentials = await provider.create_playback(
-            lesson.provider_video_id,
-            ttl_seconds=min(settings.playback_otp_ttl_seconds, 300),
-            watermark=Watermark(user_id=str(user.id), phone=user.phone),
+            lesson.provider_video_id, ttl_seconds=ttl, watermark=watermark,
         )
     except VideoProviderError:
         raise await deny(
@@ -131,7 +137,10 @@ async def issue_playback(
     await db.commit()
     return PlaybackOut(
         provider=provider.name,
+        kind=credentials.kind,
         otp=credentials.otp,
         playback_info=credentials.playback_info,
+        hls_url=credentials.hls_url,
+        watermark=WatermarkOut(user_id=user.id, phone=user.phone, text=watermark.text()),
         expires_in=credentials.expires_in,
     )

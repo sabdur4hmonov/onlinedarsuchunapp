@@ -56,7 +56,11 @@ async def start_video_upload(
         db, teacher=auth.user, lesson_id=lesson_id, provider=provider, ip=ip
     )
     return VideoUploadOut(
-        lesson=LessonOut.model_validate(lesson), upload_url=credentials.upload_url, fields=credentials.fields
+        lesson=LessonOut.model_validate(lesson),
+        upload_url=credentials.upload_url,
+        fields=credentials.fields,
+        protocol=credentials.protocol,
+        headers=credentials.headers,
     )
 
 

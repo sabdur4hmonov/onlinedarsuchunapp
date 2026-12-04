@@ -10,12 +10,14 @@ from app.services.video.base import (
     VideoProviderError,
     Watermark,
 )
+from app.services.video.bunny import BunnyStreamProvider
 from app.services.video.mock import MockVideoProvider
 from app.services.video.vdocipher import VdoCipherProvider
 
 logger = logging.getLogger(__name__)
 
 __all__ = [
+    "BunnyStreamProvider",
     "MockVideoProvider",
     "PlaybackCredentials",
     "UploadCredentials",
@@ -30,18 +32,30 @@ __all__ = [
 
 @lru_cache
 def get_video_provider() -> VideoProvider:
-    """VdoCipher when VDOCIPHER_API_SECRET is set, otherwise the in-memory mock.
-
-    Used as a FastAPI dependency, so tests can swap it via app.dependency_overrides.
-    """
+    """Select the configured provider or preserve the legacy automatic selection."""
     settings = get_settings()
-    if settings.vdocipher_api_secret:
+    choice = settings.video_provider or ("vdocipher" if settings.vdocipher_api_secret else "mock")
+    if choice == "bunny":
+        if not all((settings.bunny_library_id, settings.bunny_api_key,
+                    settings.bunny_cdn_hostname, settings.bunny_token_auth_key)):
+            raise RuntimeError("Bunny requires BUNNY_LIBRARY_ID, BUNNY_API_KEY, BUNNY_CDN_HOSTNAME and BUNNY_TOKEN_AUTH_KEY")
+        return BunnyStreamProvider(
+            library_id=settings.bunny_library_id,
+            api_key=settings.bunny_api_key,
+            cdn_hostname=settings.bunny_cdn_hostname,
+            token_auth_key=settings.bunny_token_auth_key,
+            api_base_url=settings.bunny_api_base_url,
+        )
+    if choice == "vdocipher":
+        if not settings.vdocipher_api_secret:
+            raise RuntimeError("VDOCIPHER_API_SECRET is required by VIDEO_PROVIDER=vdocipher")
         return VdoCipherProvider(settings.vdocipher_api_secret, settings.vdocipher_api_base_url)
     if settings.environment == "production":
-        raise RuntimeError("VDOCIPHER_API_SECRET is empty: refusing to serve videos without DRM in production")
-    logger.warning("VDOCIPHER_API_SECRET is empty -> MockVideoProvider is used (no real DRM, dev only)")
+        raise RuntimeError("Production refuses the mock video provider")
+    logger.warning("MockVideoProvider is used (no real DRM, dev only)")
     return MockVideoProvider(
         auto_ready=True,
         upload_base_url=settings.mock_video_upload_url or None,
         processing_seconds=settings.mock_video_processing_seconds,
+        hls_url=settings.mock_hls_url,
     )

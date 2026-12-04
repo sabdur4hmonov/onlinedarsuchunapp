@@ -1,9 +1,11 @@
 import uuid
 from datetime import datetime
+from typing import Literal
 
 from pydantic import BaseModel, Field, model_validator
 
 from app.models import LessonStatus
+from app.schemas.watermark import WatermarkOut
 
 
 class LessonCreate(BaseModel):
@@ -59,17 +61,20 @@ class LessonPublicOut(BaseModel):
 
 
 class VideoUploadOut(BaseModel):
-    """Upload the file DIRECTLY to `upload_url` (multipart POST): all `fields` first, then the file as "file"."""
+    """Upload directly to `upload_url` using the selected protocol."""
 
     lesson: LessonOut
     upload_url: str
     fields: dict[str, str]
+    protocol: Literal["multipart_post", "tus"]
+    headers: dict[str, str]
 
 
 class PlaybackOut(BaseModel):
-    """Pass `otp` + `playback_info` to the VdoCipher Flutter player. Valid for `expires_in` seconds."""
-
     provider: str
-    otp: str
-    playback_info: str
+    kind: Literal["vdocipher_otp", "hls"]
+    otp: str | None = None
+    playback_info: str | None = None
+    hls_url: str | None = None
+    watermark: WatermarkOut
     expires_in: int

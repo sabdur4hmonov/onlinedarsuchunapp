@@ -142,10 +142,11 @@ Xatolar formati: `{"detail": {"code": "device_limit_reached", "message": "..."}}
 
 ---
 
-## 4. Video darslar (VdoCipher)
+## 4. Video darslar
 
-Video servisi — **VdoCipher** (DRM, dinamik watermark, Flutter SDK). Kod `VideoProvider` interfeysi
-orqali yozilgan (`app/services/video/`), boshqa servisga o'tish uchun bitta yangi klass yetarli.
+Backend `VideoProvider` orqali Bunny Stream, VdoCipher va lokal mock bilan ishlaydi.
+`VIDEO_PROVIDER` bo'sh bo'lsa, VdoCipher kaliti mavjudligiga qarab provayder tanlanadi.
+Dars o'z provayderiga bog'langan. Provayder almashtirilganda eski videolar o'sha provayderda qoladi.
 
 ### 4.1. Mock rejim (API kalit yo'q bo'lsa)
 
@@ -155,6 +156,9 @@ orqali yozilgan (`app/services/video/`), boshqa servisga o'tish uchun bitta yang
 - `video-upload` soxta upload manzil qaytaradi (unga fayl yuklab bo'lmaydi — bu normal);
 - `POST /teacher/lessons/{id}/sync-status` chaqirilsa, video darhol `ready` bo'ladi;
 - `playback` soxta OTP qaytaradi (`mock-otp-...`). Haqiqiy DRM **yo'q** — faqat ishlab chiqish uchun.
+- Telefonda pleerni sinash uchun `MOCK_HLS_URL` ga Apple'ning
+  [Bip Bop HLS namunasini](https://devstreaming-cdn.apple.com/videos/streaming/examples/bipbop_16x9/bipbop_16x9_variant.m3u8)
+  qo'ying. Mock shunda URL va ilova chizadigan watermark qaytaradi.
 - Testlar **har doim** mock bilan ishlaydi, `.env` da kalit bo'lsa ham.
 - `ENVIRONMENT=production` bo'lsa va kalit bo'sh bo'lsa, server umuman ishga tushmaydi (xavfsizlik uchun).
 
@@ -180,12 +184,33 @@ orqali yozilgan (`app/services/video/`), boshqa servisga o'tish uchun bitta yang
 
 > API kalit — maxfiy. Faqat `.env` da saqlang, hech kimga yubormang, kodga yozmang.
 
-### 4.3. Oqim
+### 4.3. Bunny Stream
+
+1. Stream kutubxonasini yarating. Backend muhitida `VIDEO_PROVIDER` ni `bunny` qilib,
+   `BUNNY_LIBRARY_ID`, `BUNNY_API_KEY` (kutubxonaning yozish kaliti) va
+   `BUNNY_CDN_HOSTNAME` (faqat host nomi) ni kiriting.
+2. Pull Zone uchun [Advanced Token Authentication](https://docs.bunny.net/cdn/security/token-authentication/advanced)
+   ni yoqing. Uning kalitini `BUNNY_TOKEN_AUTH_KEY` ga saqlang. Backend HLS papkasiga
+   imzo qo'yadi. Havola dars davomiyligi va qo'shimcha 30 daqiqagacha amal qiladi, jami ko'pi bilan 4 soat.
+3. Flutter `video_player` uchun kutubxonada to'g'ridan-to'g'ri HLS ochiq bo'lishi kerak.
+   [MediaCage Basic](https://docs.bunny.net/stream/mediacage-basic-guide) yoqilsa, Bunny
+   ijroni Embed View bilan cheklaydi. Ushbu mobil oqimda MediaCage Basic'ni o'chiq qoldiring.
+4. `BUNNY_WEBHOOK_SECRET` uchun tasodifiy token yarating va Bunny'da
+   `https://SIZNING-DOMEN/webhooks/bunny?token=<BUNNY_WEBHOOK_SECRET>` ni ro'yxatdan o'tkazing.
+   Kutubxonaning Read-Only API kalitini `BUNNY_WEBHOOK_SIGNING_KEY` ga yozing.
+   Backend [Bunny imzosini](https://docs.bunny.net/stream/webhooks#webhook-signature-validation)
+   tekshiradi va holatni Stream API'dan qayta oladi.
+5. Panelda `BUNNY_UPLOAD_ORIGIN` ga TUS endpointining origin'ini kiriting.
+   Standart endpointni [Bunny TUS qo'llanmasidan](https://docs.bunny.net/stream/tus-resumable-uploads) oling.
+   API kaliti backend'da saqlanadi. Brauzerga faqat bitta videoga tegishli vaqtinchalik imzo beriladi.
+
+### 4.4. Oqim
 
 **O'qituvchi:**
 1. `POST /teacher/courses/{course_id}/lessons` `{title, description}` — dars yaratish (kurs oxiriga qo'shiladi).
-2. `POST /teacher/lessons/{id}/video-upload` → `{upload_url, fields}`. Klient faylni **to'g'ridan-to'g'ri**
-   `upload_url` ga yuklaydi (multipart POST: avval barcha `fields`, oxirida `file`). Video bizning serverdan o'tmaydi.
+2. `POST /teacher/lessons/{id}/video-upload` → `{upload_url, protocol, fields, headers}`.
+   Klient `multipart_post` uchun avval `fields`, keyin `file` yuboradi. `tus` uchun
+   `headers` bilan yuklaydi. Fayl to'g'ridan-to'g'ri provayderga yuboriladi.
 3. VdoCipher videoni qayta ishlab bo'lgach, webhook chaqiradi → dars `ready` bo'ladi.
    Soxta webhook: token noto'g'ri bo'lsa `401`. Token to'g'ri bo'lsa ham, status so'rov tanasidan emas,
    VdoCipher API'sidan qayta olinadi.
@@ -194,7 +219,8 @@ orqali yozilgan (`app/services/video/`), boshqa servisga o'tish uchun bitta yang
 
 **Student:**
 1. `GET /courses/{course_id}/content` — tayyor darslar ro'yxati.
-2. `POST /lessons/{id}/playback` → `{otp, playback_info, expires_in}` → VdoCipher Flutter player'ga beriladi.
+2. `POST /lessons/{id}/playback` → `kind=vdocipher_otp` uchun `otp` va `playback_info`,
+   `kind=hls` uchun `hls_url` va ilovada chiziladigan `watermark`. `expires_in` sekundlarda.
    Tekshiriladi: sessiya, qurilma va `X-Device-ID` (`401`), rate limit — daqiqasiga 10 ta (`429`),
    rozilik (`403 consent_required`), kursga yozilganmi (`403 not_enrolled`), dars tayyormi (`409 lesson_not_ready`).
 3. OTP 5 daqiqadan ko'p yashamaydi. Videoda studentning **to'liq telefon raqami va ID'si**

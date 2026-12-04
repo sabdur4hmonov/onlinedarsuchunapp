@@ -1,6 +1,7 @@
 from functools import lru_cache
+from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -39,7 +40,8 @@ class Settings(BaseSettings):
     # From anyone else the header is ignored, so clients cannot fake their IP.
     trusted_proxy_ips: str = ""
 
-    # --- Video (VdoCipher). Empty secret -> MockVideoProvider is used (dev and tests) ---
+    # Empty selection uses VdoCipher when configured and the mock otherwise.
+    video_provider: Literal["", "mock", "vdocipher", "bunny"] = ""
     vdocipher_api_secret: str = ""
     vdocipher_api_base_url: str = "https://dev.vdocipher.com/api"
     # Shared secret that must be present in the webhook URL (?token=...)
@@ -53,6 +55,17 @@ class Settings(BaseSettings):
     mock_video_upload_url: str = ""
     # Mock mode only: how long a video "encodes" before it turns ready (0 = immediately)
     mock_video_processing_seconds: float = 0
+    mock_hls_url: str = ""
+
+    bunny_library_id: int | None = Field(default=None, gt=0)
+    bunny_api_key: str = ""
+    bunny_cdn_hostname: str = ""
+    bunny_token_auth_key: str = ""
+    bunny_webhook_secret: str = ""  # Random token in the callback URL
+    bunny_webhook_signing_key: str = ""  # Stream library's Read-Only API key
+    bunny_api_base_url: str = "https://video.bunnycdn.com"
+    bunny_playback_extra_seconds: int = Field(default=1800, gt=0)
+    bunny_playback_max_seconds: int = Field(default=14400, gt=0, le=14400)
 
     # --- Live lessons: LiveKit. Any of the three empty -> MockLiveProvider (dev and tests) ---
     # URL the mobile app / browser connects to (ws:// locally, wss:// in production)
@@ -79,6 +92,11 @@ class Settings(BaseSettings):
     recordings_s3_secret_key: str = ""
     # VdoCipher downloads the mp4 through this link; keep it short
     recordings_presigned_url_ttl_seconds: int = Field(default=1800, ge=60, le=6 * 3600)
+
+    @field_validator("bunny_library_id", mode="before")
+    @classmethod
+    def empty_bunny_library_id(cls, value: object) -> object:
+        return None if value == "" else value
 
     @property
     def cors_origins(self) -> list[str]:

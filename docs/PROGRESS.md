@@ -4,7 +4,7 @@
 > (qoidalar: root'dagi `CLAUDE.md`). Bu yerda parol, kalit yoki token YOZILMAYDI —
 > faqat o'zgaruvchi nomlari.
 
-Oxirgi yangilanish: 2026-12-03
+Oxirgi yangilanish: 2026-12-04
 
 ## Bosqichlar
 
@@ -43,7 +43,15 @@ Qabul qilingan qarorlar (2026-12-02/03, foydalanuvchi bilan):
 - AI sessiyasi muhitida Flutter SDK yo'q (`storage.googleapis.com`, `pub.dev` bloklangan) va `git push`
   bloklangan → analyze/test va push foydalanuvchi kompyuterida qilinadi.
 
-Qayerda turibman: 1-qism tayyor va testlardan o'tgan. Emulator'da qo'lda sinov hali qilinmagan.
+2026-12-04, A-qism: backend Bunny Stream'ni tanlaydi, TUS yuklash imzosi va butun video papkasi
+uchun muddatli HLS URL beradi. Bunny webhook'ida URL tokeni, imzo va kutubxona ID'si tekshiriladi,
+video holati Stream API'dan olinadi. VdoCipher/mock OTP saqlandi, mock'ga HLS qo'shildi.
+Yangi backend sinovlari 25/25 o'tdi. Haqiqiy Bunny kutubxonasida yuklash, HLS, webhook va
+LiveKit yozuvini import qilish hali sinalmagan. Bunny hujjatlariga ko'ra MediaCage Basic
+faqat Embed View'da ishlaydi. Flutter uchun CDN tokenli bevosita HLS sozlamasi hujjatlashtirildi.
+
+Qayerda turibman: A-qism tayyor. Keyingi qadam B-qismda panelda `tus` upload'ni ulash,
+`BUNNY_UPLOAD_ORIGIN` ni CSP'ga qo'shish va Playwright sinovlarini ishga tushirish.
 
 ## Keyingi aniq qadamlar
 

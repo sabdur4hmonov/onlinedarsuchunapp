@@ -6,7 +6,8 @@ app/services/video/__init__.py — routes, services and tests stay the same.
 """
 
 from abc import ABC, abstractmethod
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from typing import Literal
 
 from app.models import LessonStatus
 
@@ -17,15 +18,13 @@ class VideoProviderError(Exception):
 
 @dataclass(frozen=True)
 class UploadCredentials:
-    """What the teacher's client needs to upload the file DIRECTLY to the provider.
-
-    The client sends a multipart POST to `upload_url` with all `fields` and the file
-    as the last field named "file". The video never passes through our server.
-    """
+    """Credentials for a direct multipart or resumable upload to the provider."""
 
     video_id: str
     upload_url: str
     fields: dict[str, str]
+    protocol: Literal["multipart_post", "tus"] = "multipart_post"
+    headers: dict[str, str] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -47,13 +46,16 @@ class Watermark:
 
 @dataclass(frozen=True)
 class PlaybackCredentials:
-    otp: str
-    playback_info: str
     expires_in: int  # seconds
+    kind: Literal["vdocipher_otp", "hls"] = "vdocipher_otp"
+    otp: str | None = None
+    playback_info: str | None = None
+    hls_url: str | None = None
 
 
 class VideoProvider(ABC):
     name: str
+    playback_kind: Literal["vdocipher_otp", "hls"] = "vdocipher_otp"
 
     @abstractmethod
     async def create_upload(self, *, title: str) -> UploadCredentials: ...
@@ -68,7 +70,7 @@ class VideoProvider(ABC):
 
     @abstractmethod
     async def create_playback(self, video_id: str, *, ttl_seconds: int, watermark: Watermark) -> PlaybackCredentials:
-        """Short-lived playback permission with a dynamic watermark burned into the player."""
+        """Issue playback permission for the provider's player or a direct stream."""
 
     @abstractmethod
     async def delete_video(self, video_id: str) -> None: ...

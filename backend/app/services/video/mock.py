@@ -26,7 +26,8 @@ class MockVideoProvider(VideoProvider):
     name = "mock"
 
     def __init__(
-        self, *, auto_ready: bool = False, upload_base_url: str | None = None, processing_seconds: float = 0
+        self, *, auto_ready: bool = False, upload_base_url: str | None = None,
+        processing_seconds: float = 0, hls_url: str = "",
     ) -> None:
         # auto_ready=True (dev server): a video that finished "uploading" reports "ready" when asked.
         # Without upload_base_url nothing can be uploaded, so then even "uploading" videos turn ready,
@@ -38,6 +39,8 @@ class MockVideoProvider(VideoProvider):
         self.upload_tokens: dict[str, str] = {}
         # Simulated encoding time: an auto_ready video stays "processing" this long (dev/manual tests)
         self.processing_seconds = processing_seconds
+        self.hls_url = hls_url
+        self.playback_kind = "hls" if hls_url else "vdocipher_otp"
         self.ready_at: dict[str, float] = {}
         self.videos: dict[str, VideoInfo] = {}
         self.otp_requests: list[dict] = []
@@ -97,6 +100,8 @@ class MockVideoProvider(VideoProvider):
     async def create_playback(self, video_id: str, *, ttl_seconds: int, watermark: Watermark) -> PlaybackCredentials:
         if video_id not in self.videos:
             raise VideoProviderError("Mock: unknown video")
+        if self.hls_url:
+            return PlaybackCredentials(kind="hls", hls_url=self.hls_url, expires_in=ttl_seconds)
         self.otp_requests.append({"video_id": video_id, **build_otp_body(ttl_seconds=ttl_seconds, watermark=watermark)})
         playback_info = base64.b64encode(json.dumps({"videoId": video_id}).encode()).decode()
         return PlaybackCredentials(otp=f"mock-otp-{secrets.token_hex(16)}", playback_info=playback_info, expires_in=ttl_seconds)

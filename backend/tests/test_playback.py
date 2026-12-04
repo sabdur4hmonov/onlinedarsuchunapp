@@ -43,6 +43,7 @@ async def test_playback_success_returns_otp_with_watermark(client, db, video):
     r = await client.post(f"/lessons/{lesson.id}/playback", headers=tokens.headers())
     assert r.status_code == 200, r.text
     body = r.json()
+    assert body["kind"] == "vdocipher_otp"
     assert body["otp"].startswith("mock-otp-")
     assert body["playback_info"]
     assert 0 < body["expires_in"] <= 300
@@ -64,6 +65,17 @@ async def test_playback_success_returns_otp_with_watermark(client, db, video):
     assert log.details["lesson_id"] == str(lesson.id)
     assert log.details["device_id"] == tokens.device_id
     assert log.ip
+
+
+async def test_mock_hls_playback(client, db, video):
+    video.hls_url = "https://example.test/playlist.m3u8"
+    video.playback_kind = "hls"
+    _, lesson, tokens = await _setup(client, db, video)
+    response = await client.post(f"/lessons/{lesson.id}/playback", headers=tokens.headers())
+    assert response.status_code == 200
+    assert response.json()["kind"] == "hls"
+    assert response.json()["hls_url"] == video.hls_url
+    assert response.json()["watermark"]["phone"] == STUDENT_PHONE
 
 
 async def test_course_content_lists_ready_lessons(client, db, video):
