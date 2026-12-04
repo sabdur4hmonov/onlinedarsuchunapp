@@ -18,20 +18,37 @@ class S {
   static const bindCancel = "Yo'q";
 
   // Common
-  static const networkError = "Internetga ulanib bo'lmadi. Aloqani tekshirib, qayta urinib ko'ring";
+  static const networkError =
+      "Internetga ulanib bo'lmadi. Aloqani tekshirib, qayta urinib ko'ring";
   static const retry = 'Qayta urinish';
   static const logout = 'Chiqish';
   static const loading = 'Yuklanmoqda...';
 
   // Courses
   static const myCourses = 'Mening kurslarim';
-  static const noCourses = "Siz hali hech qanday kursga yozilmagansiz. O'qituvchingizga murojaat qiling.";
+  static const noCourses =
+      "Siz hali hech qanday kursga yozilmagansiz. O'qituvchingizga murojaat qiling.";
   static const lessons = 'Video darslar';
   static const noLessons = "Hozircha tayyor darslar yo'q";
   static const liveLessons = 'Jonli darslar';
   static const liveNow = 'Efirda';
   static const scheduled = 'Rejalashtirilgan';
   static const comingSoon = "Bu imkoniyat keyingi versiyada qo'shiladi";
+
+  // Video player
+  static const premiumPlayerRequired =
+      "Bu darsni ko'rish uchun Premium pleer kerak.";
+  static const playerError =
+      "Videoni ijro etib bo'lmadi. Qayta urinib ko'ring.";
+  static const screenCaptureWarning =
+      "Ekran yozilayotgani uchun video to'xtatildi.";
+  static const play = 'Ijro etish';
+  static const pause = 'To‘xtatib turish';
+  static const backTenSeconds = '10 soniya orqaga';
+  static const forwardTenSeconds = '10 soniya oldinga';
+  static const videoPosition = 'Video vaqti';
+  static const fullscreen = "To'liq ekran";
+  static const exitFullscreen = "To'liq ekrandan chiqish";
 
   // Consent
   static const consentTitle = 'Rozilik';

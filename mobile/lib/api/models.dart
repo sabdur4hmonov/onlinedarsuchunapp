@@ -37,7 +37,8 @@ class BindingRequired extends LoginResult {
   final int boundDevices;
   final String message;
 
-  factory BindingRequired.fromJson(Map<String, dynamic> json) => BindingRequired(
+  factory BindingRequired.fromJson(Map<String, dynamic> json) =>
+      BindingRequired(
         bindingToken: json['binding_token'] as String,
         maxDevices: json['max_devices'] as int,
         boundDevices: json['bound_devices'] as int,
@@ -46,7 +47,8 @@ class BindingRequired extends LoginResult {
 }
 
 class UserInfo {
-  const UserInfo({required this.id, required this.phone, required this.fullName});
+  const UserInfo(
+      {required this.id, required this.phone, required this.fullName});
 
   final String id;
   final String phone;
@@ -113,6 +115,60 @@ class CourseContent {
       );
 }
 
+class Watermark {
+  const Watermark(
+      {required this.userId, required this.phone, required this.text});
+
+  final String userId;
+  final String phone;
+  final String text;
+
+  factory Watermark.fromJson(Map<String, dynamic> json) => Watermark(
+        userId: json['user_id'] as String,
+        phone: json['phone'] as String,
+        text: json['text'] as String,
+      );
+}
+
+enum PlaybackKind { hls, vdocipherOtp }
+
+class Playback {
+  const Playback({
+    required this.kind,
+    this.hlsUrl,
+    required this.watermark,
+    required this.expiresIn,
+  });
+
+  final PlaybackKind kind;
+  final Uri? hlsUrl;
+  final Watermark watermark;
+  final int expiresIn;
+
+  factory Playback.fromJson(Map<String, dynamic> json) {
+    final kind = switch (json['kind']) {
+      'hls' => PlaybackKind.hls,
+      'vdocipher_otp' => PlaybackKind.vdocipherOtp,
+      _ => throw const FormatException('Unknown playback kind'),
+    };
+    final url = kind == PlaybackKind.hls
+        ? Uri.tryParse(json['hls_url'] as String? ?? '')
+        : null;
+    if (kind == PlaybackKind.hls &&
+        (url == null ||
+            url.host.isEmpty ||
+            !['http', 'https'].contains(url.scheme))) {
+      throw const FormatException('Invalid HLS URL');
+    }
+    return Playback(
+      kind: kind,
+      hlsUrl: url,
+      watermark: Watermark.fromJson(json['watermark'] as Map<String, dynamic>),
+      expiresIn: json['expires_in'] as int,
+    );
+  }
+}
+
 enum LiveStatus { scheduled, live, ended, cancelled, unknown }
 
 class LiveSessionInfo {
@@ -128,7 +184,8 @@ class LiveSessionInfo {
   final DateTime scheduledAt;
   final LiveStatus status;
 
-  factory LiveSessionInfo.fromJson(Map<String, dynamic> json) => LiveSessionInfo(
+  factory LiveSessionInfo.fromJson(Map<String, dynamic> json) =>
+      LiveSessionInfo(
         id: json['id'] as String,
         title: json['title'] as String,
         scheduledAt: DateTime.parse(json['scheduled_at'] as String).toLocal(),

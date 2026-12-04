@@ -6,6 +6,7 @@ import '../app_state.dart';
 import '../i18n/uz.dart';
 import 'consent_prompt.dart';
 import 'courses_screen.dart' show ErrorView;
+import 'player_screen.dart';
 
 class CourseScreen extends StatefulWidget {
   const CourseScreen({super.key, required this.state, required this.course});
@@ -58,12 +59,7 @@ class _CourseScreenState extends State<CourseScreen> {
     } on ApiException catch (e) {
       if (!mounted) return;
       if (e.code == 'consent_required') {
-        final missing = (e.extra['missing'] as List<dynamic>? ?? const [])
-            .map((m) => m.toString())
-            .toList();
-        setState(() => _missingConsents = missing.isEmpty
-            ? const [ConsentType.camera, ConsentType.dataProcessing]
-            : missing);
+        setState(() => _missingConsents = ConsentPrompt.missingFrom(e));
       } else {
         setState(() => _error = e);
       }
@@ -75,7 +71,8 @@ class _CourseScreenState extends State<CourseScreen> {
   }
 
   void _notYet() {
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text(S.comingSoon)));
+    ScaffoldMessenger.of(context)
+        .showSnackBar(const SnackBar(content: Text(S.comingSoon)));
   }
 
   @override
@@ -90,7 +87,8 @@ class _CourseScreenState extends State<CourseScreen> {
     if (_loading) return const Center(child: CircularProgressIndicator());
     final missing = _missingConsents;
     if (missing != null) {
-      return ConsentPrompt(api: widget.state.api, missing: missing, onGranted: _load);
+      return ConsentPrompt(
+          api: widget.state.api, missing: missing, onGranted: _load);
     }
     if (_error != null) return ErrorView(error: _error!, onRetry: _load);
 
@@ -109,11 +107,15 @@ class _CourseScreenState extends State<CourseScreen> {
               ListTile(
                 leading: Icon(
                   Icons.sensors,
-                  color: session.status == LiveStatus.live ? Theme.of(context).colorScheme.error : null,
+                  color: session.status == LiveStatus.live
+                      ? Theme.of(context).colorScheme.error
+                      : null,
                 ),
                 title: Text(session.title),
                 subtitle: Text(
-                  session.status == LiveStatus.live ? S.liveNow : '${S.scheduled}: ${_formatDate(session.scheduledAt)}',
+                  session.status == LiveStatus.live
+                      ? S.liveNow
+                      : '${S.scheduled}: ${_formatDate(session.scheduledAt)}',
                 ),
                 // Joining (LiveKit, subscribe-only + watermark) comes in the next step
                 onTap: _notYet,
@@ -131,10 +133,16 @@ class _CourseScreenState extends State<CourseScreen> {
               ListTile(
                 leading: CircleAvatar(child: Text('${lesson.position}')),
                 title: Text(lesson.title),
-                subtitle: lesson.durationSeconds == null ? null : Text(S.minutes(lesson.durationSeconds!)),
+                subtitle: lesson.durationSeconds == null
+                    ? null
+                    : Text(S.minutes(lesson.durationSeconds!)),
                 trailing: const Icon(Icons.play_circle_outline),
-                // Video player (cheap HLS provider + watermark) comes in the next step
-                onTap: _notYet,
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) =>
+                        PlayerScreen(api: widget.state.api, lesson: lesson),
+                  ),
+                ),
               ),
         ],
       ),

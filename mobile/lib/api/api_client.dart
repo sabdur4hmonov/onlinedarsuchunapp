@@ -91,6 +91,11 @@ class ApiClient {
         await _authJson('GET', 'courses/$courseId/content') as Map<String, dynamic>,
       );
 
+  Future<Playback> playback(String lessonId) async => Playback.fromJson(
+        await _authJson('POST', 'lessons/$lessonId/playback')
+            as Map<String, dynamic>,
+      );
+
   Future<List<LiveSessionInfo>> liveSessions(String courseId) async {
     final list = await _authJson('GET', 'courses/$courseId/live-sessions') as List<dynamic>;
     return list.map((e) => LiveSessionInfo.fromJson(e as Map<String, dynamic>)).toList();

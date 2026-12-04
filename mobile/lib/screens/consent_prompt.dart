@@ -11,7 +11,19 @@ import '../i18n/uz.dart';
 /// NOTE: the consent texts in [S] are placeholders — the final wording must come from a lawyer
 /// and match `CONSENT_VERSION` on the backend.
 class ConsentPrompt extends StatefulWidget {
-  const ConsentPrompt({super.key, required this.api, required this.missing, required this.onGranted});
+  const ConsentPrompt(
+      {super.key,
+      required this.api,
+      required this.missing,
+      required this.onGranted});
+
+  static List<String> missingFrom(ApiException error) {
+    final missing = error.extra['missing'];
+    if (missing is List && missing.isNotEmpty) {
+      return missing.map((value) => value.toString()).toList();
+    }
+    return const [ConsentType.camera, ConsentType.dataProcessing];
+  }
 
   final ApiClient api;
   final List<String> missing;
@@ -67,13 +79,17 @@ class _ConsentPromptState extends State<ConsentPrompt> {
           ),
         if (_error != null) ...[
           const SizedBox(height: 12),
-          Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+          Text(_error!,
+              style: TextStyle(color: Theme.of(context).colorScheme.error)),
         ],
         const SizedBox(height: 24),
         FilledButton(
           onPressed: _busy ? null : _accept,
           child: _busy
-              ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2))
+              ? const SizedBox(
+                  height: 20,
+                  width: 20,
+                  child: CircularProgressIndicator(strokeWidth: 2))
               : const Text(S.consentAccept),
         ),
       ],

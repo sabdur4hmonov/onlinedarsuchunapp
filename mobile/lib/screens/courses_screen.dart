@@ -62,7 +62,9 @@ class _CoursesScreenState extends State<CoursesScreen> {
             child: courses.isEmpty
                 ? ListView(
                     padding: const EdgeInsets.all(24),
-                    children: const [Text(S.noCourses, textAlign: TextAlign.center)],
+                    children: const [
+                      Text(S.noCourses, textAlign: TextAlign.center)
+                    ],
                   )
                 : ListView.separated(
                     itemCount: courses.length,
@@ -74,12 +76,14 @@ class _CoursesScreenState extends State<CoursesScreen> {
                         title: Text(course.title),
                         subtitle: course.description == null
                             ? null
-                            : Text(course.description!, maxLines: 2, overflow: TextOverflow.ellipsis),
+                            : Text(course.description!,
+                                maxLines: 2, overflow: TextOverflow.ellipsis),
                         trailing: const Icon(Icons.chevron_right),
                         onTap: () => Navigator.push(
                           context,
                           MaterialPageRoute<void>(
-                            builder: (_) => CourseScreen(state: widget.state, course: course),
+                            builder: (_) => CourseScreen(
+                                state: widget.state, course: course),
                           ),
                         ),
                       );
@@ -94,17 +98,23 @@ class _CoursesScreenState extends State<CoursesScreen> {
 
 /// Error text + retry button. Network problems get their own friendly message.
 class ErrorView extends StatelessWidget {
-  const ErrorView({super.key, required this.error, required this.onRetry});
+  const ErrorView({
+    super.key,
+    required this.error,
+    required this.onRetry,
+    this.fallbackMessage = S.networkError,
+  });
 
   final Object error;
   final VoidCallback onRetry;
+  final String fallbackMessage;
 
   @override
   Widget build(BuildContext context) {
     final message = switch (error) {
       ApiException(:final message) => message,
       NetworkException() => S.networkError,
-      _ => S.networkError,
+      _ => fallbackMessage,
     };
     return Center(
       child: Padding(

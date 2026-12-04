@@ -56,8 +56,14 @@ Playwright 12/12 o'tdi. Yangi sinov uzilgan TUS so'rovi offset orqali tiklanishi
 Backendning to'liq pytest to'plami 108/108 o'tdi. Next.js 16.4.2 build vaqtida xavfsizlik
 ogohlantirishi chiqardi. Takroriy ishga tushirishda build va E2E yakunlandi.
 
-Qayerda turibman. A va B tayyor. C-qismda Flutter HLS pleeri, watermark va iOS ekran
-yozuvi uchun kanalni ishlab chiqish hamda Flutter sinovlarini bajarish kerak.
+2026-12-04, C-qism. Flutter video darsi uchun HLS pleer, vaqt bo'yicha o'tish, to'liq ekran
+va qimirlovchi watermark qo'shildi. Media xatosidan keyin URL bir marta yangilanadi va ijro
+avvalgi joydan davom etadi. Ilova fonga o'tganda ijro to'xtaydi. iOS kanalida ekran yozuvi
+aniqlansa, video yopiladi va ijro pauzaga o'tadi. `flutter analyze` toza, `flutter test` 16/16
+o'tdi. Android emulatordagi HLS oqimi va iOS qurilmasida ekran yozuvi hali tekshiriladi.
+
+Qayerda turibman. A–C tayyor. Keyingi qadam D-qismda LiveKit tomoshabin ekranini ulash
+va lokal efirga Android emulator orqali qo'shilishni tekshirish.
 
 ## Keyingi aniq qadamlar
 
