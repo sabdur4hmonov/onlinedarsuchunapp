@@ -1,148 +1,163 @@
-# Codex task: finish stage 3 (student app) — cheap video + live lessons
+# Codex task: finish ALL remaining code (stages 3 → 6 + production readiness)
 
-Written 2026-12-04. This file is the single source of truth for the remaining stage-3 work.
-Work through the parts **in order** (A → E). Each part ends in a working, tested state and its own commit(s).
+Written 2026-12-04. Previous task list (parts A–E, stage 3 video/live) is DONE:
+commits `093d3ab`, `d5fe6c6`, `f7321ba`, `e201211`, `3dbe991`. This file replaces it.
+Work through parts **F → M in order**. Each part ends working, tested, documented and committed.
 
-## 0. Before you start
+## 0. Rules (same as before — read first)
 
-1. Read `CLAUDE.md` (work rules — they apply to you too), `docs/PROGRESS.md`, `backend/README.md`,
-   `mobile/README.md`, `teacher-panel/README.md`, `teacher-panel/AGENTS.md` (the Next.js there is newer
-   than your training data — read its bundled docs before touching panel code).
-2. Rules that matter most:
-   - Small commits, English commit messages. Update `docs/PROGRESS.md` (Uzbek, like the rest of it) before each commit.
-   - **Never commit `.env`, `.env.local` or any secret.** Docs and `.env.example` contain variable NAMES only.
-   - Do not break existing tests: backend `cd backend && pytest` (83 tests), panel `cd teacher-panel && npm run test:e2e`,
-     mobile `cd mobile && flutter analyze && flutter test` (11 tests).
-   - If you cannot run something (no Docker/Postgres, no Flutter SDK, no network to a provider), say so in
-     `docs/PROGRESS.md` and in your final summary. Never claim a test passed if it did not run.
-   - All user-facing text is Uzbek (Latin). Mobile strings go in `mobile/lib/i18n/uz.dart`, panel strings in
-     `teacher-panel/src/lib/i18n/uz.ts`. Code, comments and identifiers in English.
-   - Keep dependencies minimal. Every new package must be justified in the commit message.
-3. Where provider APIs are involved (Bunny Stream, LiveKit), **verify every endpoint, header and signing rule
-   against the official docs** (docs.bunny.net, docs.livekit.io) instead of relying on memory. Put the doc URL in a
-   code comment next to each API call.
-
-## Product decisions already made (do not revisit)
-
-- Student client = Flutter native app (`mobile/`). Telegram Mini App was rejected (cannot block screen recording).
-- **Cheapest possible stack.** Protection comes from free layers: Android `FLAG_SECURE` (already in
-  `mobile/android/app/src/main/kotlin/uz/onlinedars/student/MainActivity.kt`), a moving watermark with the
-  student's phone + ID, device/session rules (already in the backend).
-- Video: add **Bunny Stream** (HLS, AES-128 via Bunny "MediaCage Basic DRM", token-authenticated CDN URLs) as a new
-  `VideoProvider`. VdoCipher stays as the optional "Premium" provider and must keep working exactly as now.
-- Mobile video playback uses the official `video_player` package (ExoPlayer / AVPlayer play AES-128 HLS natively).
-  No VdoCipher Flutter SDK in this stage.
+1. Read `AGENTS.md`, `CLAUDE.md`, `docs/PROGRESS.md`, `backend/README.md`, `teacher-panel/README.md`,
+   `teacher-panel/AGENTS.md` (Next.js here is newer than your training data — read its bundled docs),
+   `mobile/README.md`.
+2. Small commits, English messages; update `docs/PROGRESS.md` (Uzbek) before every commit.
+3. **Never commit `.env`, `.env.local`, keystores, signing keys or any secret.** Only variable names in docs and
+   `*.env.example`. Check staged files before each commit.
+4. Never break existing tests: backend `pytest` (108), panel `npm run test:e2e` (12), mobile `flutter analyze`
+   + `flutter test` (18). Every part adds its own tests. Report real numbers; if something could not run, say so.
+5. User-facing text is Uzbek (Latin): `mobile/lib/i18n/uz.dart`, `teacher-panel/src/lib/i18n/uz.ts`, backend error
+   messages. Code/comments in English.
+6. Minimal dependencies; justify each new one in the commit message. Cheapest options first.
+7. Verify every external API (Payme, Click, Google ML Kit, Redis, GitHub Actions…) against official docs and put the
+   doc URL in a comment next to the integration code. Do not rely on memory for signatures/field names.
+8. Database changes only through new Alembic migrations (never edit the existing initial migration).
+9. Every security-relevant action is audited via `app/services/audit.py` (follow existing `AuditEvent` style).
+10. **Push**: `origin` = `https://github.com/sabdur4hmonov/onlinedarsuchunapp.git`, branch `main` — the owner
+    confirmed it. Push after each part. If push is blocked, keep going locally and say so at the end.
 
 ---
 
-## Part A — Backend: provider-agnostic playback + Bunny provider
+## Part F — Fixes and hardening (do first)
 
-Current shape (read the files): `backend/app/services/video/base.py` (`VideoProvider`, `UploadCredentials`,
-`PlaybackCredentials` = VdoCipher-shaped `otp` + `playback_info`), `video/__init__.py` (`get_video_provider`:
-VdoCipher if `VDOCIPHER_API_SECRET` is set, else mock; production refuses mock), `video/mock.py`,
-`video/vdocipher.py`, `services/playback_service.py`, `schemas/lesson.py` (`PlaybackOut`), `api/routes/webhooks.py`,
-`services/recording_service.py` (imports live recordings via `import_from_url`).
+F1. **Next.js security advisory**: upgrade `teacher-panel` `next` (currently `16.4.2`) and `eslint-config-next`
+    to the latest patched release of the same major; `npm audit` must show no high/critical issues. All E2E pass.
+F2. **Redis for multi-instance safety** (optional at runtime, required in production): setting `REDIS_URL`.
+    - Backend rate limiter (`app/core/rate_limit.py`): Redis implementation (atomic INCR + EXPIRE or a Lua sliding
+      window); in-memory stays the default when `REDIS_URL` is empty. Production refuses to start without Redis.
+    - Teacher panel single-flight refresh (`src/lib/server/session.ts`): document that it is per-process; if the panel
+      is deployed with >1 instance, use a Redis lock (env `REDIS_URL` for the panel) — implement it.
+F3. **Cleanup job**: `python -m app.cli cleanup` deletes expired `used_refresh_tokens`, expired/revoked sessions
+    older than N days and stale device-binding tokens. Idempotent, tested; document running it daily (cron).
+F4. **Indexes** (new migration): the course events journal JSONB queries (`app/services/course_events.py`) — add the
+    right GIN/expression indexes; check `EXPLAIN` in a test or comment.
+F5. **Egress cold start**: when a recording fails with the known `websocket url timeout` on the first try, retry
+    egress start once automatically (bounded, audited). Test with the LiveKit mock.
+F6. Android release build: `android/key.properties` read from env/file that is gitignored; release signing config in
+    `build.gradle.kts`; keep the Kotlin incremental workaround documented. Add `key.properties`, `*.jks`,
+    `*.keystore` to `.gitignore`.
 
-A1. **Generalise playback credentials** (backward compatible):
-   - `PlaybackCredentials` gets `kind: Literal["vdocipher_otp", "hls"]`, optional `otp`, `playback_info`,
-     optional `hls_url`. VdoCipher and mock keep returning `vdocipher_otp`.
-   - `PlaybackOut` gets `kind`, `hls_url: str | None`, and `watermark: WatermarkOut` (reuse the schema from
-     `schemas/live.py` — move it to a shared module if cleaner). With HLS the APP draws the watermark, so the server
-     must send it. `otp`/`playback_info` become optional; existing fields keep their names.
-   - TTL: an OTP is only for starting playback (≤ 300 s, keep that). A signed HLS URL must stay valid while
-     segments are being fetched: `expires = now + lesson.duration_seconds + 30 min`, capped at 4 h
-     (new settings `BUNNY_PLAYBACK_EXTRA_SECONDS`, `BUNNY_PLAYBACK_MAX_SECONDS`). The app re-requests on 403.
-A2. **Provider selection**: new setting `VIDEO_PROVIDER` = `mock | vdocipher | bunny`. Empty = current behaviour
-   (VdoCipher if its secret is set, else mock). Production still refuses `mock`. Lessons already store
-   `provider` + `provider_video_id`, and playback already rejects a provider mismatch — keep that.
-A3. **`backend/app/services/video/bunny.py` — `BunnyStreamProvider`** (use `httpx`, already a dependency):
-   - Settings: `BUNNY_LIBRARY_ID`, `BUNNY_API_KEY`, `BUNNY_CDN_HOSTNAME`, `BUNNY_TOKEN_AUTH_KEY`,
-     `BUNNY_WEBHOOK_SECRET`, optional `BUNNY_API_BASE_URL` (default `https://video.bunnycdn.com`).
-   - `create_upload`: create the video object, return credentials for a **direct browser upload via TUS**
-     (Bunny's presigned TUS: `AuthorizationSignature = sha256(library_id + api_key + expiration + video_id)` —
-     verify in the docs). Extend `UploadCredentials` with `protocol: Literal["multipart_post", "tus"]` and
-     `headers: dict[str, str]`; existing providers return `multipart_post`. The API key must never reach the browser.
-   - `import_from_url`: Bunny "fetch video" API (used for live recordings).
-   - `get_video_info`: map Bunny status codes to `LessonStatus` (document the mapping; unknown → processing,
-     failed states → failed) and return `length` as `duration_seconds`.
-   - `create_playback`: build a token-authenticated HLS URL `https://{cdn}/{video_id}/playlist.m3u8` using Bunny
-     CDN token authentication **with a token path covering the whole `/{video_id}/` directory**, so segment and key
-     requests are authorised too. Unit-test the signature against a vector worked out from the docs.
-   - `delete_video`, `parse_webhook` (Bunny sends `VideoLibraryId`, `VideoGuid`, `Status` — verify). As with
-     VdoCipher, only the ID is taken from the body; status is always re-fetched from the API.
-A4. **Webhook route** `POST /webhooks/bunny`: authenticate the same way as the VdoCipher route (secret token,
-   constant-time compare, audit `WEBHOOK_REJECTED`) unless Bunny documents a signature — then verify that too.
-   Reject payloads whose `VideoLibraryId` is not ours.
-A5. **Mock for local end-to-end testing**: setting `MOCK_HLS_URL` (empty by default). When set, the mock provider
-   returns `kind="hls"` with that URL so the mobile app can be tested against the local backend. Document a public
-   test stream in `backend/README.md`.
-A6. Tests (no network): Bunny provider with `httpx.MockTransport` (create/upload creds, status mapping,
-   import, delete, webhook parsing, token signing, library-ID check), playback endpoint returning `hls` +
-   watermark, provider selection incl. production refusal. All 83 existing tests must still pass.
-A7. Docs: `backend/.env.example` (names + comments only), `backend/README.md` (Bunny setup: library, enable
-   MediaCage Basic DRM, enable CDN token authentication, webhook URL with token), `docs/PROGRESS.md`.
+## Part G — Stage 4: exams
 
-## Part B — Teacher panel: upload to Bunny (TUS)
+Defaults (owner can change later — keep them in settings/config, not hard-coded):
+- Per course, a teacher creates exams: title, description, `opens_at`, `closes_at`, `duration_minutes`,
+  `max_attempts` (default 1), `pass_score_percent`, `shuffle_questions`, `shuffle_options`, `show_results` (after
+  submit / after close / never).
+- Question types: single choice, multiple choice, short text (manual grading). Points per question.
+- Models (migration): `Exam`, `ExamQuestion`, `ExamOption`, `ExamAttempt` (status: in_progress / submitted /
+  expired / graded, started_at, deadline_at, device_id, session_id, score), `ExamAnswer`.
+- **Server is the source of truth for time**: `deadline_at = min(started_at + duration, closes_at)`; answers after
+  the deadline are rejected; a background check / lazy check marks attempts `expired` and auto-submits.
+- One active attempt per student; the attempt is bound to the device + session that started it (a second device
+  cannot continue it — return a clear error). Correct answers are never sent to the student before results allow.
+- Student API (requires consent, enrolment, device rules — reuse existing dependencies): list exams of a course,
+  start attempt (returns shuffled questions without answers), save answer (idempotent, autosave), submit, result.
+- Teacher API + panel: CRUD exams/questions (only before the first attempt, then edit only text/dates), list
+  attempts, grade short-text answers, results table, CSV export.
+- Mobile: exams list in the course screen, exam screen with server-synced countdown, autosave each answer, offline
+  retry queue for answers (never lose an answer silently), submit confirmation, result screen. FLAG_SECURE stays.
+  Leaving the app during an exam (app paused) is reported as an event (see Part H, event API).
+- Tests: grading, deadline/expiry, max attempts, device binding of attempts, no answer leakage, panel E2E for
+  creating an exam, Flutter tests for the countdown/autosave logic.
 
-- `teacher-panel/src/lib/upload.ts` currently does a multipart POST. Branch on `protocol`: `multipart_post` (as now)
-  or `tus` (use `tus-js-client`; keep the existing progress bar and error texts).
-- Check the CSP in `src/proxy.ts` / `next.config.ts`: `connect-src` must allow the Bunny upload host only when
-  configured (env var name in `teacher-panel/.env.example`, value not committed).
-- Add an E2E case with a mocked TUS endpoint; existing 11 E2E tests must still pass.
+## Part H — Stage 5: camera proctoring (privacy-first, on-device)
 
-## Part C — Mobile: video lessons
+Design (keeps us out of biometric storage — see legal note in `docs/PROGRESS.md`):
+- Runs **only during an exam attempt**, only if the exam has `proctoring_enabled` and the camera consent exists.
+- On-device face detection with Google ML Kit face detection (`google_mlkit_face_detection` + `camera`), front
+  camera, low resolution, a few frames per second. **No images, video or face templates ever leave the phone and
+  nothing is stored on disk.** Only events are sent.
+- Events: `no_face` (longer than N s), `multiple_faces`, `looking_away` (head yaw/pitch beyond threshold for N s),
+  `camera_blocked` / `camera_error`, `app_backgrounded`, `screen_capture_detected` (iOS channel from part C).
+  Each event: attempt_id, type, started_at, duration, small numeric details (face count, angles). Batched, retried.
+- Backend: `ExamProctoringEvent` model + endpoint (validates the attempt belongs to the caller and is in progress,
+  rate-limited, bounded payload). Per-attempt "risk summary" (counts/durations). Never auto-fail — the teacher decides.
+- Panel: timeline of events per attempt, risk badge in the results table.
+- Mobile: camera permission requested only when an exam with proctoring starts, with an Uzbek explanation; a small
+  self-preview; if permission is denied the attempt cannot start (clear message).
+- Thresholds in config. Tests for event validation and summary; Flutter tests for the event aggregation logic
+  (feed fake detection results).
+- Add a short "what we collect" text to `mobile/lib/i18n/uz.dart` and the consent texts (mark as draft for a lawyer).
 
-Current app (read it): `mobile/lib/api/api_client.dart` (single-flight refresh — keep its guarantees),
-`lib/screens/course_screen.dart` (lesson tap shows "coming soon").
+## Part I — Stage 6: payments (Payme + Click), web checkout only
 
-C1. `ApiClient.playback(lessonId)` → `POST /lessons/{id}/playback`, model `Playback` (`kind`, `hlsUrl`,
-   `watermark`, `expiresIn`). Errors: `consent_required` (reuse `ConsentPrompt`), `lesson_not_ready`,
-   `not_enrolled`, rate limit (show the server message).
-C2. `lib/screens/player_screen.dart` with `video_player`:
-   - `kind == "hls"` → play `hlsUrl`. `kind == "vdocipher_otp"` → show an Uzbek message that this lesson needs
-     the Premium player (not in this stage).
-   - On a player/network error, request a fresh playback URL **once** and resume from the same position.
-   - Pause when the app goes to background (`WidgetsBindingObserver`); never autoplay after returning.
-   - Landscape fullscreen + basic controls (play/pause, seek, ±10 s). Keep it simple, no extra UI packages.
-C3. `lib/widgets/watermark_overlay.dart`: draws `watermark.text` semi-transparently over the video, jumps to a
-   new random position every 5–8 s, stays inside the video area, ignores touches, also visible in fullscreen.
-   Reused by the live screen (Part D).
-C4. iOS screen-recording protection: in `ios/Runner/AppDelegate.swift` add a channel
-   `uz.onlinedars.student/screen` exposing `UIScreen.main.isCaptured` and change events
-   (`UIScreen.capturedDidChangeNotification`). While captured: pause and cover the video with an Uzbek warning.
-   Android needs nothing (FLAG_SECURE already blocks it).
-C5. Tests: playback parsing, refresh-on-error logic (pure Dart, inject the controller factory), watermark moves
-   and stays in bounds (widget test with fake timers). `flutter analyze` clean, all tests pass.
+**App store rule:** selling digital course access inside the iOS app requires Apple In-App Purchase, and Google Play
+has similar billing rules. Therefore: **no buy buttons, prices or payment links inside the mobile app.** Students pay
+on a web checkout page; the purchased course then simply appears in the app. Verify the current Apple/Google
+guidelines and document the decision in `docs/PROGRESS.md`.
 
-## Part D — Mobile: join live lessons
+- Models (migration): course `price_uzs` (nullable = free/manual enrolment), `Order` (student, course, amount in
+  tiyin, status: created / pending / paid / cancelled / refunded, provider, provider_transaction_id, timestamps),
+  `PaymentTransaction` (raw provider state machine, idempotency).
+- **Payme Merchant API** (JSON-RPC over HTTPS with Basic auth): `CheckPerformTransaction`, `CreateTransaction`,
+  `PerformTransaction`, `CancelTransaction`, `CheckTransaction`, `GetStatement`; exact error codes, timeouts and state
+  transitions from the official docs; fiscal receipt `detail` fields (IKPU / package codes) as course settings.
+- **Click Shop API**: `Prepare` / `Complete` with `sign_string` verification, exact error codes from the docs.
+- Paid → enrolment activated automatically (audited). Cancelled/refunded after payment → enrolment revoked.
+  Amount, order and course must match exactly; replays and double callbacks are idempotent.
+- Web checkout: a minimal public page (server-rendered in the teacher panel app under a separate public route, or a
+  tiny page served by the backend — choose the simpler one and document why): student logs in with phone + password,
+  sees course + price, chooses Payme or Click, is redirected to the provider checkout, returns to a status page.
+  CSP must allow only the provider domains.
+- Teacher panel: set price, list orders/payments, manual enrolment still possible.
+- Settings (names only in `.env.example`): `PAYME_MERCHANT_ID`, `PAYME_KEY`, `PAYME_TEST_MODE`, `CLICK_SERVICE_ID`,
+  `CLICK_MERCHANT_ID`, `CLICK_SECRET_KEY`, `CHECKOUT_PUBLIC_URL`.
+- Tests: full Payme and Click flows with recorded/mock requests incl. wrong auth, wrong amount, timeouts, cancel
+  after perform, duplicate callbacks; E2E for the checkout page with mocked providers. Real sandbox testing needs
+  merchant credentials from the owner — list it as a manual step.
 
-- `ApiClient.joinLive(sessionId)` → `POST /live-sessions/{id}/join` (`StudentJoinOut`: `url`, `token`
-  (subscribe-only), `client_options`, `watermark`, `live_session`).
-- `lib/screens/live_screen.dart` with `livekit_client`: `RoomOptions(adaptiveStream, dynacast)` from
-  `client_options`, auto-subscribe, **never publish** (no camera/mic permission requests). Show the teacher's video
-  track (and screen share if present) + audio, watermark overlay from Part C, Uzbek states: connecting, waiting for
-  the teacher, reconnecting, lesson ended (room disconnected → back to the course with a message).
-- Check `livekit_client` platform requirements (Android minSdk, iOS deployment target, manifest entries) and set
-  only what it needs. Keep FLAG_SECURE working.
-- Live list item in `course_screen.dart`: enabled only when `status == live`.
-- Tests for join parsing and state mapping. Manual test against the local LiveKit from `backend/docker-compose.yml`
-  (see `backend/README.md`; recording needs the Wi-Fi IP settings described in `docs/PROGRESS.md`).
+## Part J — Production readiness
 
-## Part E — Finish
+- `backend/Dockerfile` (slim, non-root, `uvicorn` with proper workers), `teacher-panel/Dockerfile` (Next.js
+  standalone output, non-root).
+- `deploy/docker-compose.prod.yml`: backend, panel, Postgres, Redis, reverse proxy (Caddy preferred: automatic TLS)
+  that **overwrites** `X-Forwarded-For`, security headers, body size limits. LiveKit: document LiveKit Cloud vs
+  self-hosted; self-hosted config as a separate optional compose file. No secrets in files — `.env` on the server.
+- Health endpoints (`/healthz` liveness, `/readyz` checks DB + Redis), structured JSON logs, request IDs.
+- `deploy/backup.sh`: nightly `pg_dump` with rotation; restore instructions.
+- `.github/workflows/ci.yml`: backend pytest with a Postgres service, panel lint + build + Playwright (mock mode),
+  Flutter analyze + test. Cache dependencies. No secrets needed for CI.
+- `docs/DEPLOY.md` (Uzbek): server requirements, first deploy, updates, migrations, backups, monitoring, and the
+  note that personal data must be stored on servers located in Uzbekistan (verify with a lawyer).
 
-- iOS dev networking: `ios/Runner/Info.plist` → `NSAppTransportSecurity` / `NSAllowsLocalNetworking = true` only.
-- Update `mobile/README.md`, root `README.md` (mobile status), `docs/PROGRESS.md`: stage 3 → ✅ only if parts A–D
-  are done and verified; otherwise list exactly what is left and the next concrete step.
-- Final run: backend pytest, panel E2E, `flutter analyze`, `flutter test`. Report the real numbers.
+## Part K — Mobile release polish
 
-## Out of scope (do NOT build now)
+- App icon and splash (simple generated placeholder from the brand color; no copyrighted art), version bump.
+- Android: `minSdk`/`targetSdk` per current Play requirements, R8/proguard rules needed by the plugins, release
+  build `flutter build appbundle` works with the signing config from F6.
+- iOS: deployment target per plugins, `Info.plist` usage descriptions for camera (proctoring only) in Uzbek, ATS
+  local exception only in Debug.
+- Crash-safe error screen, "update required" check: backend `GET /app/config` returns `min_supported_version`; app
+  blocks with an Uzbek message if older.
 
-Stage 4 exams, stage 5 ML camera proctoring, stage 6 payments (Click/Payme), VdoCipher Flutter SDK, self-hosted
-LiveKit production deployment, Uzbekistan hosting/TAS-IX setup, app store release.
+## Part L — Documentation and final verification
+
+- Update `README.md`, `backend/README.md`, `teacher-panel/README.md`, `mobile/README.md`, `docs/PROGRESS.md`
+  (stage table: mark each stage ✅ only if its code is done AND tested; list remaining manual checks separately).
+- Final run of all suites; report exact numbers in PROGRESS and the final summary.
+
+## Part M — Manual checks list (write it, do not fake it)
+
+Add `docs/MANUAL_CHECKS.md` (Uzbek) with checklists for things only a human/device/account can do: real Bunny library
+(upload, webhook, HLS, recording import), iPhone tests (screen-recording cover, HLS, live, proctoring camera), Android
+physical-phone playback controls, Payme/Click sandbox with merchant credentials, production deploy on an Uzbekistan
+server, lawyer review of consent/privacy texts.
+
+## Out of scope
+
+Telegram Mini App, VdoCipher Flutter SDK, web version of the student app, AI features, analytics dashboards beyond
+what is listed, publishing to the stores (preparing builds is in scope; submitting is not).
 
 ## Definition of done
 
-- A student can log in on Android, open a course, watch a Bunny (or `MOCK_HLS_URL`) lesson with the moving
-  watermark, and join a running live lesson as a viewer.
-- VdoCipher path unchanged; all old tests green; new tests added for every part.
-- No secrets in git; `docs/PROGRESS.md` tells the next session exactly where things stand.
+All parts F–L implemented with tests and docs, all suites green with real numbers reported, everything pushed
+(or clearly reported as not pushed), `docs/PROGRESS.md` and `docs/MANUAL_CHECKS.md` tell the owner exactly what is
+left for humans.

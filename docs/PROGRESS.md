@@ -87,6 +87,12 @@ sinov, haqiqiy Bunny kutubxonasi va Android pleerining qo'lda tekshiruvi qolgan.
 
 ## Keyingi aniq qadamlar
 
+> 2026-12-04 (kechqurun): A–E bajarildi. Qolgan BARCHA kod ishlari — F: tuzatishlar va Redis,
+> G: imtihonlar (4-bosqich), H: kamera nazorati qurilmaning o'zida (5-bosqich), I: Payme/Click to'lovi faqat web
+> checkout orqali (6-bosqich), J: production (Docker, Caddy, CI, backup), K: ilova release tayyorgarligi,
+> L: hujjatlar va yakuniy sinov, M: qo'lda tekshiruvlar ro'yxati — `docs/CODEX_TASK.md` da. Qismlar tartibida bajar.
+> Quyidagi 1–3-qadamlar qo'lda tekshiruvlar bo'lib, `docs/MANUAL_CHECKS.md` ga ko'chiriladi.
+
 1. Android'ning o'zida yoki tezkor emulatorda `MOCK_HLS_URL` bilan darsni oching. Ijro,
    ±10 soniya, to'liq ekran, watermark va fondan qaytish paytida pauzani tekshiring.
 2. Xcode mavjud Mac'da iOS ilovasini qurilishga tayyorlang va iPhone'da lokal tarmoqni hamda HLS
