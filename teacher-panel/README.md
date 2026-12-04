@@ -84,6 +84,16 @@ Redis koordinatsiya testini ishlatish uchun `TEST_REDIS_URL` ni bering.
 
 ---
 
+### Imtihon va to'lov
+
+Kursning **Imtihonlar** ichki sahifasida sanalar, savollar va natija qoidalarini
+sozlang. **Natijalar** orqali qisqa javobni baholang, kamera hodisalarini
+ko'ring yoki CSV yuklab oling. Kamera hodisasi bahoni o'zgartirmaydi.
+
+**To'lovlar** ichki sahifasida so'mda narx va fiskal kodlarni kiriting.
+Buyurtmalar tarixida provayder va tranzaksiya holati ko'rinadi.
+Checkout manzili o'quvchiga web orqali yuboriladi.
+
 ## 5. Testlar
 
 ### Avtomatik E2E (mock rejim)
@@ -121,9 +131,9 @@ npx playwright test -c playwright.real.config.ts
 - `CSP_CONNECT_SRC`: `wss://` LiveKit manzili va VdoCipher yuklash hosti.
 - Bunny ishlatilsa, `BUNNY_UPLOAD_ORIGIN` ni [Bunny TUS endpointiga](https://docs.bunny.net/stream/tus-resumable-uploads)
   moslang. Uzilgan TUS so'rovi joriy yuklash ichida qayta uriniladi.
-- Refresh "bitta so'rov" himoyasi bitta Node jarayonining xotirasida. Bir nechta instance ishlatilsa —
-  sticky session yoki umumiy xotira (Redis) kerak.
-- Build: `npm run build`, ishga tushirish: `npm run start`.
+- `REDIS_URL` panel nusxalari orasida refresh almashinuvini muvofiqlashtiradi.
+- `npm run build` standalone serverni hosil qiladi. Production Docker tasvirida
+  `node server.js` ishlaydi. [Caddy va konteyner yo'riqnomasi](../docs/DEPLOY.md).
 
 ---
 

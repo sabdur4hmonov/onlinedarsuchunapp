@@ -302,6 +302,29 @@ chaqiring. Vazifa o'chirilgan yozuvlar sonini auditga yozadi va takroran ishlati
 LiveKit `websocket url timeout` sabab yozuvni boshlay olmasa, efir ochiq bo'lganida
 server bir marta avtomatik qayta urinadi va urinishni auditga yozadi.
 
+### Imtihonlar va kamera hodisalari
+
+O'qituvchi kursga imtihon va savollar qo'shadi, o'quvchi esa faol yozilish,
+rozilik va mavjud sessiyasi orqali urinish ochadi. Backend urinishning tugash
+vaqtini belgilaydi, qayta yuborilgan eski javob versiyalarini e'tiborsiz
+qoldiradi va vaqt o'tganda oxirgi saqlangan javoblarni baholaydi.
+`EXAM_DEFAULT_*` va `PROCTOR_*` parametrlarini `.env.example` da ko'ring.
+
+Kamera nazoratida alohida rozilik olinadi. Server faqat chegaralangan raqamli
+hodisalarni qabul qiladi. Qaydlar o'qituvchining qo'lda ko'rib chiqishiga xizmat qiladi.
+
+### Web checkout va API holati
+
+`CHECKOUT_PUBLIC_URL` panel domenining HTTPS `/checkout` manziliga o'rnatiladi.
+`POST /payments/payme` Payme Merchant Endpoint URL bo'ladi.
+Click Shop uchun `POST /payments/click/prepare` va `POST /payments/click/complete`
+manzillarini kiriting. `PAYME_TEST_MODE` sinov muhitida Payme sandbox manzilini
+tanlaydi. Provayder kalitlarini faqat ish muhitida saqlang.
+
+`/healthz` jarayonni, `/readyz` PostgreSQL va Redis'ni,
+`/app/config` esa mobil ilovaning minimal versiyasini tekshiradi.
+Ishlab chiqarish yo'riqnomasi [DEPLOY.md](../docs/DEPLOY.md) da.
+
 ## 6. Muammolar va yechimlar
 
 | Muammo | Yechim |

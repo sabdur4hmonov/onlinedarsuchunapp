@@ -1,14 +1,14 @@
 # mobile — Online Dars o'quvchi ilovasi (Flutter)
 
 Ilovada kirish, qurilma bog'lash, rozilik, kurslar, HLS video darslari va LiveKit jonli darslarini
-tomosha qilish mavjud. Video dars va jonli efirda telefon raqami va o'quvchi ID'si ko'chib
+tomosha qilish mavjud. Kurs ichida imtihon va natijalar ham ochiladi. Video dars va jonli efirda telefon raqami va o'quvchi ID'si ko'chib
 turadigan watermark sifatida ko'rsatiladi.
 
 ## Birinchi marta sozlash
 
 Android/iOS papkalari repoda bor (`flutter create` bilan yaratilgan, ilova nomi "Online Dars",
 paket `uz.onlinedars.student`). Flutter 3.47 yoki yangirog'i kerak. Android loyihasida
-minimal API 24, iOS loyihasida minimal versiya 15. Toza klondan keyin:
+minimal API 24 va target API 36, iOS loyihasida minimal versiya 15.5. Toza klondan keyin:
 
 ```bash
 cd mobile
@@ -33,7 +33,7 @@ flutter run --dart-define=API_BASE_URL=http://<kompyuter-Wi-Fi-IP>:8000
 ```
 
 Android debug build'da `http://` ga ruxsat bor (`android/app/src/debug/AndroidManifest.xml`).
-iOS lokal tarmoq uchun ATS'dagi `NSAllowsLocalNetworking` dan foydalanadi. Qurilmada lokal
+iOS lokal tarmoq uchun Debug build'da ATS `NSAllowsLocalNetworking` dan foydalanadi. Qurilmada lokal
 serverni `.local` host nomi orqali ko'rsating. Ishlab chiqarishda backend uchun HTTPS va LiveKit
 uchun WSS ishlating.
 
@@ -63,6 +63,18 @@ Gradle `mobile/android/key.properties` faylidan `storeFile`, `storePassword`, `k
 
 Windows'da Flutter SDK va loyiha har xil disklarda bo'lganda Kotlin incremental keshi
 xato berishi mumkin. Shu sabab `android/gradle.properties` da `kotlin.incremental=false` turadi.
+
+## Imtihonlar va ilova versiyasi
+
+Kurs ichidan **Imtihonlar** ni oching. Taymer server yuborgan vaqtni asos qiladi.
+Tarmoq uzilsa javob shifrlangan mahalliy saqlashda qayta yuborish navbatiga o'tadi.
+Biometrik ma'lumot o'rniga faqat kamera hodisalari va ularning davomiyligi
+o'qituvchiga yuboriladi. Kamera faqat rozilik berilgan nazoratli imtihonda ishlaydi.
+To'lov web checkoutda bajarilgach kurs ro'yxatda paydo bo'ladi.
+
+Ilova ishga tushganda `GET /app/config` dagi minimal versiyani tekshiradi.
+Ishlab chiqarishda `flutter build appbundle --dart-define=API_BASE_URL=https://<api-domen>`
+bilan reliz yig'ing. iOS Release uchun HTTPS va imzolash Mac/Xcode'da tekshiriladi.
 
 ## Tuzilishi
 

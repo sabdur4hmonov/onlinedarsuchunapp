@@ -14,12 +14,13 @@ Oxirgi yangilanish: 2026-12-05
 | 2A | Xavfsizlik tuzatishlari (1 qurilma = 1 akkaunt, refresh reuse) + video darslar, VdoCipher (`VideoProvider`) | ✅ Tayyor |
 | 2B | O'qituvchi web paneli (`teacher-panel/`, Next.js) | ✅ Tayyor |
 | 2C | Jonli darslar (LiveKit) + avtomatik yozib olish → video dars | ✅ Tayyor |
-| 3 | Flutter o'quvchi ilovasi (`mobile/`) | 🟡 A–E kodi tayyor, qurilma va provayder tekshiruvlari qolgan |
+| 3 | Flutter o'quvchi ilovasi (`mobile/`) | ✅ Kod va avtomatik sinovlar tayyor, qurilma va provayder tekshiruvlari qolgan |
 | 4 | Imtihonlar | ✅ Tayyor va avtomatik sinovdan o'tgan |
 | 5 | ML kamera nazorati | ✅ Kod va avtomatik sinovlar tayyor, qurilma tekshiruvi qolgan |
 | 6 | To'lov | ✅ Kod va mock sinovlari tayyor, provayder sandboxi qolgan |
+| 7 | Production infratuzilmasi va mobil reliz | ✅ Lokal Docker, zaxira va Android AAB tekshirildi |
 
-## Hozirgi bosqich: 3 — Flutter o'quvchi ilovasi (`mobile/`)
+## A–E tarixi — Flutter o'quvchi ilovasi (`mobile/`)
 
 Qabul qilingan qarorlar (2026-12-02/03, foydalanuvchi bilan):
 - Klient — **Flutter native ilova** (Telegram Mini App ko'rib chiqildi, lekin ekran yozuvini bloklay olmaydi).
@@ -194,9 +195,27 @@ Backend konfiguratsiya va health sinovlari 3/3. Flutter 24/24, tahlil xatosiz.
 yig'ildi. AAB imzosi tekshirildi, vaqtinchalik kalit o'chirildi. iOS plist,
 kamera izohi va ikonka fayllari tekshirildi. Windows'da iOS build bajarilmadi.
 
+## L-qism — yakuniy tekshiruv
+
+2026-12-05. Ishga tushirish va ishlatish yo'riqnomalari yangilandi.
+
+| Tekshiruv | Natija |
+|---|---|
+| Backend `pytest` (PostgreSQL va Redis) | 126/126 o'tdi |
+| Panel Playwright (standalone build, mock provayderlar va Redis) | 15/15 o'tdi |
+| Panel `npm run lint` | 0 xato, 3 avvalgi ogohlantirish |
+| Panel `npm audit` | 0 zaiflik |
+| Flutter `flutter test` | 24/24 o'tdi |
+| Flutter `flutter analyze` | Muammo topilmadi |
+| Android release bundle | Yakuniy koddan yig'ildi, AAB imzosi tekshirildi |
+
+Android tekshiruvida vaqtinchalik imzo va sinov API manzili ishlatildi.
+iOS konfiguratsiyasi statik tekshirildi. Xcode build, jismoniy qurilma,
+merchant sandbox, yurist ko'rigi va haqiqiy serverdagi deploy qo'lda qoladi.
+
 ## Keyingi aniq qadamlar
 
-> 2026-12-04 (kechqurun): A–K bajarildi. Qolgan ishlar — L: hujjatlar va yakuniy sinov, M: qo'lda tekshiruvlar ro'yxati — `docs/CODEX_TASK.md` da. Qismlar tartibida bajar.
+> 2026-12-04 (kechqurun): A–L bajarildi. M-qismda qo'lda tekshiruvlar bitta ro'yxatga yig'iladi.
 > Quyidagi 1–3-qadamlar qo'lda tekshiruvlar bo'lib, `docs/MANUAL_CHECKS.md` ga ko'chiriladi.
 
 1. Android'ning o'zida yoki tezkor emulatorda `MOCK_HLS_URL` bilan darsni oching. Ijro,
