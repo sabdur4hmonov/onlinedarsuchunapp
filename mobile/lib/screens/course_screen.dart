@@ -6,6 +6,7 @@ import '../app_state.dart';
 import '../i18n/uz.dart';
 import 'consent_prompt.dart';
 import 'courses_screen.dart' show ErrorView;
+import 'live_screen.dart';
 import 'player_screen.dart';
 
 class CourseScreen extends StatefulWidget {
@@ -70,9 +71,17 @@ class _CourseScreenState extends State<CourseScreen> {
     }
   }
 
-  void _notYet() {
-    ScaffoldMessenger.of(context)
-        .showSnackBar(const SnackBar(content: Text(S.comingSoon)));
+  Future<void> _joinLive(LiveSessionInfo session) async {
+    final ended = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) => LiveScreen(api: widget.state.api, session: session),
+      ),
+    );
+    if (!mounted || ended != true) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text(S.liveEnded)),
+    );
+    await _load();
   }
 
   @override
@@ -117,8 +126,8 @@ class _CourseScreenState extends State<CourseScreen> {
                       ? S.liveNow
                       : '${S.scheduled}: ${_formatDate(session.scheduledAt)}',
                 ),
-                // Joining (LiveKit, subscribe-only + watermark) comes in the next step
-                onTap: _notYet,
+                enabled: session.status == LiveStatus.live,
+                onTap: session.status == LiveStatus.live ? () => _joinLive(session) : null,
               ),
             const Divider(),
           ],

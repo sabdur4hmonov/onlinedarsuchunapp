@@ -33,7 +33,12 @@ class S {
   static const liveLessons = 'Jonli darslar';
   static const liveNow = 'Efirda';
   static const scheduled = 'Rejalashtirilgan';
-  static const comingSoon = "Bu imkoniyat keyingi versiyada qo'shiladi";
+  static const liveConnecting = 'Jonli darsga ulanmoqda…';
+  static const waitingForTeacher = "O'qituvchining efiri kutilmoqda…";
+  static const liveReconnecting = 'Ulanish tiklanmoqda…';
+  static const liveAudio = 'Jonli ovoz';
+  static const liveEnded = 'Jonli dars tugadi.';
+  static const liveConnectionFailed = "Jonli darsga ulanib bo'lmadi.";
 
   // Video player
   static const premiumPlayerRequired =

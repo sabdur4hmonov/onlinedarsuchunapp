@@ -196,6 +196,48 @@ class LiveSessionInfo {
       );
 }
 
+class LiveClientOptions {
+  const LiveClientOptions({
+    required this.adaptiveStream,
+    required this.dynacast,
+    required this.autoSubscribe,
+  });
+
+  final bool adaptiveStream;
+  final bool dynacast;
+  final bool autoSubscribe;
+
+  factory LiveClientOptions.fromJson(Map<String, dynamic> json) => LiveClientOptions(
+        adaptiveStream: json['adaptive_stream'] as bool,
+        dynacast: json['dynacast'] as bool,
+        autoSubscribe: json['auto_subscribe'] as bool,
+      );
+}
+
+class LiveJoin {
+  const LiveJoin({
+    required this.url,
+    required this.token,
+    required this.options,
+    required this.watermark,
+    required this.session,
+  });
+
+  final String url;
+  final String token;
+  final LiveClientOptions options;
+  final Watermark watermark;
+  final LiveSessionInfo session;
+
+  factory LiveJoin.fromJson(Map<String, dynamic> json) => LiveJoin(
+        url: json['url'] as String,
+        token: json['token'] as String,
+        options: LiveClientOptions.fromJson(json['client_options'] as Map<String, dynamic>),
+        watermark: Watermark.fromJson(json['watermark'] as Map<String, dynamic>),
+        session: LiveSessionInfo.fromJson(json['live_session'] as Map<String, dynamic>),
+      );
+}
+
 /// Consent types the backend requires before course content opens.
 class ConsentType {
   ConsentType._();

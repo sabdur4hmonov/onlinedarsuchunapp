@@ -62,8 +62,17 @@ avvalgi joydan davom etadi. Ilova fonga o'tganda ijro to'xtaydi. iOS kanalida ek
 aniqlansa, video yopiladi va ijro pauzaga o'tadi. `flutter analyze` toza, `flutter test` 16/16
 o'tdi. Android emulatordagi HLS oqimi va iOS qurilmasida ekran yozuvi hali tekshiriladi.
 
-Qayerda turibman. A–C tayyor. Keyingi qadam D-qismda LiveKit tomoshabin ekranini ulash
-va lokal efirga Android emulator orqali qo'shilishni tekshirish.
+2026-12-04, D-qism. LiveKit jonli darslari tomoshabin sifatida ochiladi. Efirda kamera,
+ekran ulashuvi va ovoz qabul qilinadi. Video ustida watermark bor. Android manifesti kamera
+va mikrofon ruxsatlarini olib tashlaydi. Flutter tahlili toza va testlar 18/18 o'tdi.
+Windows'da loyiha va Pub keshi boshqa disklarda bo'lsa, Kotlin incremental build xato berdi.
+Gradle sozlamasi yangilangach Android debug APK yig'ildi va emulatorda o'rnatildi.
+Lokal LiveKit sinovida Android tomoshabin hech qanday trek yubormadi. Sinov efirida
+o'qituvchi kamera, ovoz va ekran treklarini yubordi, Android video dekoderi ishga tushdi.
+Backend efirni yopganda Android kurs tarkibini qayta so'radi.
+
+Qayerda turibman. A–D amalga oshirildi. E-qismda iOS lokal tarmoq ATS sozlamasi, README
+hujjatlari va yakuniy tekshiruvlar qolgan.
 
 ## Keyingi aniq qadamlar
 

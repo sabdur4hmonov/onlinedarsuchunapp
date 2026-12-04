@@ -101,6 +101,10 @@ class ApiClient {
     return list.map((e) => LiveSessionInfo.fromJson(e as Map<String, dynamic>)).toList();
   }
 
+  Future<LiveJoin> joinLive(String sessionId) async => LiveJoin.fromJson(
+        await _authJson('POST', 'live-sessions/$sessionId/join') as Map<String, dynamic>,
+      );
+
   Future<void> grantConsent(String type) => _authJson('POST', 'consents', {'type': type});
 
   // ---------------------------------------------------------------- plumbing
