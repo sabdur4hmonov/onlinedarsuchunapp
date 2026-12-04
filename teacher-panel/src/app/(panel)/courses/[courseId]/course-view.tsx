@@ -7,6 +7,7 @@ import { ChevronLeftIcon, PencilIcon } from "lucide-react";
 import { toast } from "sonner";
 
 import { CourseFormDialog } from "@/components/course-form-dialog";
+import { ExamsTab } from "@/components/course/exams-tab";
 import { EventsTab } from "@/components/course/events-tab";
 import { LessonsTab } from "@/components/course/lessons-tab";
 import { LiveTab } from "@/components/course/live-tab";
@@ -18,7 +19,7 @@ import { fetcher } from "@/lib/api";
 import { t } from "@/lib/i18n";
 import type { Course } from "@/lib/types";
 
-const TABS = ["students", "lessons", "live", "events"] as const;
+const TABS = ["students", "lessons", "live", "exams", "events"] as const;
 
 export function CourseView({ courseId, initialTab }: { courseId: string; initialTab: string }) {
   const { data: course, error, mutate } = useSWR<Course>(`/teacher/courses/${courseId}`, fetcher);
@@ -78,6 +79,9 @@ export function CourseView({ courseId, initialTab }: { courseId: string; initial
         </TabsContent>
         <TabsContent value="live" className="pt-4">
           <LiveTab courseId={courseId} />
+        </TabsContent>
+        <TabsContent value="exams" className="pt-4">
+          <ExamsTab courseId={courseId} />
         </TabsContent>
         <TabsContent value="events" className="pt-4">
           <EventsTab courseId={courseId} />

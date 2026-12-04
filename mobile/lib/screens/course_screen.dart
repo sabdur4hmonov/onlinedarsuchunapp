@@ -6,6 +6,7 @@ import '../app_state.dart';
 import '../i18n/uz.dart';
 import 'consent_prompt.dart';
 import 'courses_screen.dart' show ErrorView;
+import 'exams_list_screen.dart';
 import 'live_screen.dart';
 import 'player_screen.dart';
 
@@ -107,6 +108,14 @@ class _CourseScreenState extends State<CourseScreen> {
       onRefresh: _load,
       child: ListView(
         children: [
+          ListTile(
+            leading: const Icon(Icons.assignment_outlined),
+            title: const Text(S.exams),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+              builder: (_) => ExamsListScreen(api: widget.state.api, courseId: widget.course.id),
+            )),
+          ),
           if (_live.isNotEmpty) ...[
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),

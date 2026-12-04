@@ -107,6 +107,22 @@ class ApiClient {
 
   Future<void> grantConsent(String type) => _authJson('POST', 'consents', {'type': type});
 
+  Future<List<Map<String, dynamic>>> courseExams(String courseId) async =>
+      (await _authJson('GET', 'courses/$courseId/exams') as List<dynamic>).cast<Map<String, dynamic>>();
+
+  Future<Map<String, dynamic>> startExam(String id) async =>
+      await _authJson('POST', 'exams/$id/start') as Map<String, dynamic>;
+
+  Future<Map<String, dynamic>> examAttempt(String id) async =>
+      await _authJson('GET', 'exam-attempts/$id') as Map<String, dynamic>;
+
+  Future<void> saveExamAnswer(String id, String question, Map<String, dynamic> answer) async {
+    await _authJson('PUT', 'exam-attempts/$id/answers/$question', answer);
+  }
+
+  Future<Map<String, dynamic>> submitExam(String id) async =>
+      await _authJson('POST', 'exam-attempts/$id/submit') as Map<String, dynamic>;
+
   // ---------------------------------------------------------------- plumbing
 
   Future<Object?> _publicJson(String method, String path, [Object? body]) async =>

@@ -3,7 +3,9 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api.routes import auth, consents, courses, dev, lessons, live, teacher, teacher_lessons, teacher_live, webhooks
+from app.api.routes import (
+    auth, consents, courses, dev, exams, lessons, live, teacher, teacher_exams, teacher_lessons, teacher_live, webhooks,
+)
 from app.core.config import get_settings
 from app.core.redis_client import redis_client
 from app.services.live import get_live_provider
@@ -54,6 +56,8 @@ app.add_middleware(
 app.include_router(auth.router)
 app.include_router(consents.router)
 app.include_router(courses.router)
+app.include_router(exams.router)
+app.include_router(teacher_exams.router)
 app.include_router(lessons.router)
 app.include_router(live.router)
 app.include_router(teacher.router)

@@ -28,6 +28,13 @@ class Settings(BaseSettings):
     login_rate_limit_attempts: int = 5
     login_rate_limit_window_seconds: int = 60
 
+    exam_default_duration_minutes: int = Field(default=30, ge=1, le=1440)
+    exam_default_max_attempts: int = Field(default=1, ge=1, le=20)
+    exam_default_pass_score_percent: int = Field(default=60, ge=0, le=100)
+    exam_default_shuffle_questions: bool = False
+    exam_default_shuffle_options: bool = False
+    exam_default_show_results: Literal["after_submit", "after_close", "never"] = "after_submit"
+
     consent_version: str = "1.0"
 
     # "production" refuses to start with the mock video provider (no DRM there!)

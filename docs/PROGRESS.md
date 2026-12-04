@@ -4,7 +4,7 @@
 > (qoidalar: root'dagi `CLAUDE.md`). Bu yerda parol, kalit yoki token YOZILMAYDI —
 > faqat o'zgaruvchi nomlari.
 
-Oxirgi yangilanish: 2026-12-04
+Oxirgi yangilanish: 2026-12-05
 
 ## Bosqichlar
 
@@ -15,7 +15,7 @@ Oxirgi yangilanish: 2026-12-04
 | 2B | O'qituvchi web paneli (`teacher-panel/`, Next.js) | ✅ Tayyor |
 | 2C | Jonli darslar (LiveKit) + avtomatik yozib olish → video dars | ✅ Tayyor |
 | 3 | Flutter o'quvchi ilovasi (`mobile/`) | 🟡 A–E kodi tayyor, qurilma va provayder tekshiruvlari qolgan |
-| 4 | Imtihonlar | ⬜ Boshlanmagan |
+| 4 | Imtihonlar | ✅ Tayyor va avtomatik sinovdan o'tgan |
 | 5 | ML kamera nazorati | ⬜ Boshlanmagan |
 | 6 | To'lov | ⬜ Boshlanmagan |
 
@@ -103,9 +103,26 @@ sinovlari 8/8, jumladan LiveKit, Redis, tozalash, token takrori va `EXPLAIN` o't
 Panel Playwright 13/13 o'tdi, TypeScript xatosiz, lint 0 xato va 3 ogohlantirish.
 `flutter analyze` xatosiz va Flutter testlari 18/18. Imzolangan AAB K-qismda tekshiriladi.
 
+## G-qism — imtihonlar
+
+2026-12-05. O'qituvchi kursga imtihon, tanlovli va qisqa matnli savollar qo'shadi.
+Panelda natijalar, qo'lda baholash va CSV eksport bor. Birinchi urinishdan keyin
+tahrir matn va sanalar bilan cheklanadi. Dastlabki sozlamalar `EXAM_DEFAULT_*` orqali beriladi.
+
+Backend urinishni qurilma va sessiyaga bog'laydi. Javob saqlanadigan oxirgi vaqt
+imtihon yopilishi va urinish davomiyligidan oldinrog'i. Muddati o'tgan urinish
+keyingi so'rovda saqlangan javoblar bilan yakunlanadi. Natijani ko'rsatish vaqti
+imtihonda belgilanadi. Flutter server vaqtidan hisoblaydi va jo'natilmagan
+javoblarni vaqtincha shifrlangan mahalliy saqlashga yozadi. Ilovaning fonga o'tishi
+haqidagi hodisa H-qism API'siga ulanadi.
+
+To'liq avtomatik yugurish. Backend 118/118, panel Playwright 14/14,
+Flutter 20/20. `flutter analyze` xatosiz. Panelning production build'i Playwright'da
+muvaffaqiyatli yig'ildi.
+
 ## Keyingi aniq qadamlar
 
-> 2026-12-04 (kechqurun): A–E va F bajarildi. Qolgan kod ishlari — G: imtihonlar (4-bosqich), H: kamera nazorati qurilmaning o'zida (5-bosqich), I: Payme/Click to'lovi faqat web
+> 2026-12-04 (kechqurun): A–G bajarildi. Qolgan kod ishlari — H: kamera nazorati qurilmaning o'zida (5-bosqich), I: Payme/Click to'lovi faqat web
 > checkout orqali (6-bosqich), J: production (Docker, Caddy, CI, backup), K: ilova release tayyorgarligi,
 > L: hujjatlar va yakuniy sinov, M: qo'lda tekshiruvlar ro'yxati — `docs/CODEX_TASK.md` da. Qismlar tartibida bajar.
 > Quyidagi 1–3-qadamlar qo'lda tekshiruvlar bo'lib, `docs/MANUAL_CHECKS.md` ga ko'chiriladi.

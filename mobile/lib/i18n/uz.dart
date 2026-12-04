@@ -40,6 +40,32 @@ class S {
   static const liveEnded = 'Jonli dars tugadi.';
   static const liveConnectionFailed = "Jonli darsga ulanib bo'lmadi.";
 
+  static const exams = 'Imtihonlar';
+  static const noExams = "Hozircha imtihon yo'q";
+  static const examStart = 'Imtihonni boshlash';
+  static const examSubmit = 'Topshirish';
+  static const examConfirm = 'Urinishni yakunlab, saqlangan javoblarni topshirasizmi?';
+  static const examResultHidden = "Natija hozircha ko'rsatilmaydi";
+  static const examCheckingResult = 'Vaqt tugadi. Serverdan natija olinmoqda.';
+  static const examUnsynced = 'Javob qurilmada saqlandi. Ulanish tiklangach yuboriladi.';
+  static const examDraftError = "Javobni qurilmaga saqlab bo'lmadi. Qayta urinib ko'ring.";
+  static const examSubmitError = "Javoblar hali topshirilmadi. Ulanishni tekshirib, qayta urinib ko'ring.";
+  static const examDeadlineUnsynced = 'Vaqt tugaguncha ayrim javoblar serverga yetib bormadi.';
+  static const examAnswer = 'Javob';
+  static const examPassed = "Imtihondan o'tdingiz";
+  static const examFailed = "O'tish bali yetarli emas";
+  static const examStatuses = {
+    'in_progress': 'Davom etish', 'submitted': 'Topshirilgan',
+    'expired': 'Vaqti tugagan', 'graded': 'Baholangan',
+  };
+
+  static String examRemaining(int seconds) =>
+      "Qolgan vaqt: ${seconds ~/ 60}:${(seconds % 60).toString().padLeft(2, '0')}";
+  static String examAttempt(int number, String status) =>
+      '$number-urinish · ${examStatuses[status] ?? exams}';
+  static String examScore(num score) => 'Natija: $score%';
+  static String examPending(int count) => '$count ta javob yuborilmoqda';
+
   // Video player
   static const premiumPlayerRequired =
       "Bu darsni ko'rish uchun Premium pleer kerak.";

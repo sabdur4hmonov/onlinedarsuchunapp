@@ -74,9 +74,15 @@ export async function callAsTeacher(
   }
 
   const body = upstream.status === 204 ? null : await upstream.text();
+  const headers = new Headers({
+    "Content-Type": upstream.headers.get("content-type") ?? "application/json",
+    "Cache-Control": "no-store",
+  });
+  const disposition = upstream.headers.get("content-disposition");
+  if (disposition && path.endsWith("/attempts/export")) headers.set("Content-Disposition", disposition);
   const res = new NextResponse(body, {
     status: upstream.status,
-    headers: { "Content-Type": upstream.headers.get("content-type") ?? "application/json", "Cache-Control": "no-store" },
+    headers,
   });
   if (refreshed) setSessionCookies(res, refreshed);
   if (upstream.status === 401) clearSessionCookies(res);

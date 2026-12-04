@@ -56,6 +56,11 @@ class AuditEvent(enum.StrEnum):
     RECORDING_READY = "recording_ready"
     RECORDING_TEMP_FILE_DELETED = "recording_temp_file_deleted"
     RECORDING_RETRY = "recording_retry"
+    EXAM_CHANGED = "exam_changed"
+    EXAM_STARTED = "exam_started"
+    EXAM_SUBMITTED = "exam_submitted"
+    EXAM_EXPIRED = "exam_expired"
+    EXAM_GRADED = "exam_graded"
 
 
 def log_event(

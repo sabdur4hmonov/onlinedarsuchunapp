@@ -2,6 +2,7 @@ from app.models.audit_log import AuditLog
 from app.models.consent import Consent, ConsentType
 from app.models.course import Course, Enrollment, EnrollmentStatus
 from app.models.device import Device
+from app.models.exam import Exam, ExamAnswer, ExamAttempt, ExamOption, ExamQuestion
 from app.models.lesson import Lesson, LessonStatus
 from app.models.live_session import LiveSession, LiveSessionStatus, RecordingStatus
 from app.models.session import UsedBindingToken, UsedRefreshToken, UserSession
@@ -15,6 +16,11 @@ __all__ = [
     "Device",
     "Enrollment",
     "EnrollmentStatus",
+    "Exam",
+    "ExamAnswer",
+    "ExamAttempt",
+    "ExamOption",
+    "ExamQuestion",
     "Lesson",
     "LessonStatus",
     "LiveSession",
