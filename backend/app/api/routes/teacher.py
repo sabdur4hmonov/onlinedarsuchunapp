@@ -135,12 +135,13 @@ async def enroll_student(course_id: uuid.UUID, body: EnrollRequest, auth: Teache
     if student is None:
         raise api_error(404, "student_not_found", "Bu raqam bilan o'quvchi topilmadi")
 
-    enrollment = await db.get(Enrollment, (student.id, course.id))
+    enrollment = await db.get(Enrollment, (student.id, course.id), with_for_update=True)
     if enrollment is None:
         enrollment = Enrollment(student_id=student.id, course_id=course.id, status=EnrollmentStatus.ACTIVE)
         db.add(enrollment)
     else:
         enrollment.status = EnrollmentStatus.ACTIVE
+        enrollment.paid_order_id = None
     log_event(db, AuditEvent.STUDENT_ENROLLED, user_id=auth.user.id, ip=ip, course_id=course.id, student_id=student.id)
     await db.commit()
     return enrollment

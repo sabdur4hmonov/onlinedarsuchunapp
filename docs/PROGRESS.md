@@ -17,7 +17,7 @@ Oxirgi yangilanish: 2026-12-05
 | 3 | Flutter o'quvchi ilovasi (`mobile/`) | 🟡 A–E kodi tayyor, qurilma va provayder tekshiruvlari qolgan |
 | 4 | Imtihonlar | ✅ Tayyor va avtomatik sinovdan o'tgan |
 | 5 | ML kamera nazorati | ✅ Kod va avtomatik sinovlar tayyor, qurilma tekshiruvi qolgan |
-| 6 | To'lov | ⬜ Boshlanmagan |
+| 6 | To'lov | ✅ Kod va mock sinovlari tayyor, provayder sandboxi qolgan |
 
 ## Hozirgi bosqich: 3 — Flutter o'quvchi ilovasi (`mobile/`)
 
@@ -138,10 +138,29 @@ Sinovlar. Backend imtihon va nazorat sinovlari 5/5, panel imtihon E2E 1/1,
 Flutter to'liq 21/21, `flutter analyze` xatosiz. Jismoniy Android va iPhone
 kamerasi, iOS ekran yozuvi hamda yurist ko'rigi qo'lda qoladi.
 
+## I-qism — web to'lov
+
+2026-12-05. FastAPI kichik HTML checkout sahifasini xizmat qiladi. Shu usul bilan
+telefon va parol, qisqa web cookie, buyurtma va to'lov holati bitta serverda
+boshqariladi. O'qituvchi panelidan narx, IKPU, o'ram kodi va QQS sozlanadi.
+Payme JSON-RPC va Click Shop imzoli callback ishlaydi. Faqat tasdiqlangan
+callback pullik yozilishni faollashtiradi. Qaytarilgan to'lovning yozilishi
+bekor qilinadi. Avvalgi mustaqil qo'lda yozilish saqlanadi.
+
+Mobil ilovada narx, xarid tugmasi va to'lov havolasi yo'q. Ilova to'langan
+kursni mavjud kurslar ro'yxatida ko'rsatadi. [Apple App Review 3.1](https://developer.apple.com/app-store/review/guidelines/#payments)
+va [Google Play Payments](https://support.google.com/googleplay/android-developer/answer/10281818)
+qoidalari tekshirildi. iOS ilovasi uchun tegishli tasnif va tarqatish talablari
+App Review jarayonida tasdiqlanadi.
+
+Sinovlar. Backend Payme va Click oqimlari, noto'g'ri imzo va summa, takroriy
+callback, Payme vaqt chegarasi va qaytarish 3/3. Panel Playwright checkout 1/1.
+Brauzer testi Payme manzilini tarmoq so'rovidan oldin tutib, javobini imitatsiya qildi.
+Merchant bilan haqiqiy sandbox tekshiruvi uchun egasining kalitlari kerak.
+
 ## Keyingi aniq qadamlar
 
-> 2026-12-04 (kechqurun): A–H bajarildi. Qolgan kod ishlari — I: Payme/Click to'lovi faqat web
-> checkout orqali (6-bosqich), J: production (Docker, Caddy, CI, backup), K: ilova release tayyorgarligi,
+> 2026-12-04 (kechqurun): A–I bajarildi. Qolgan kod ishlari — J: production (Docker, Caddy, CI, backup), K: ilova release tayyorgarligi,
 > L: hujjatlar va yakuniy sinov, M: qo'lda tekshiruvlar ro'yxati — `docs/CODEX_TASK.md` da. Qismlar tartibida bajar.
 > Quyidagi 1–3-qadamlar qo'lda tekshiruvlar bo'lib, `docs/MANUAL_CHECKS.md` ga ko'chiriladi.
 

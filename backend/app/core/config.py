@@ -42,6 +42,14 @@ class Settings(BaseSettings):
     proctor_pitch_degrees: int = Field(default=25, ge=1, le=90)
     proctor_batches_per_minute: int = Field(default=12, ge=1, le=120)
 
+    payme_merchant_id: str = ""
+    payme_key: str = ""
+    payme_test_mode: bool = False
+    click_service_id: str = ""
+    click_merchant_id: str = ""
+    click_secret_key: str = ""
+    checkout_public_url: str = ""
+
     consent_version: str = "1.0"
 
     # "production" refuses to start with the mock video provider (no DRM there!)

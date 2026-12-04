@@ -47,6 +47,14 @@ export const uz = {
     live: "Jonli darslar",
     events: "Hodisalar jurnali",
     exams: "Imtihonlar",
+    payments: "To'lovlar",
+  },
+  payments: {
+    price: "Narx (so'm)", free: "Kurs uchun faqat qo'lda yozish kerak bo'lsa, narxni bo'sh qoldiring.",
+    ikpu: "IKPU kodi", packageCode: "O'ram kodi", vat: "QQS (%)", units: "O'lchov birligi kodi",
+    saved: "Narx va fiskal sozlamalar saqlandi", orders: "Buyurtmalar", checkout: "Kurs to'lovi sahifasi",
+    provider: "To'lov usuli", created: "Yaratilgan vaqt", transaction: "Tranzaksiya", next: "Keyingi sahifa",
+    status: { created: "Yaratilgan", pending: "Jarayonda", paid: "To'langan", cancelled: "Bekor qilingan", refunded: "Qaytarilgan" },
   },
   exams: {
     new: "Yangi imtihon", title: "Imtihon nomi", opens: "Ochilish vaqti", closes: "Yopilish vaqti",

@@ -63,6 +63,12 @@ class AuditEvent(enum.StrEnum):
     EXAM_GRADED = "exam_graded"
     EXAM_CAMERA_CONSENT = "exam_camera_consent"
     EXAM_PROCTORING_EVENTS = "exam_proctoring_events"
+    CHECKOUT_LOGIN = "checkout_login"
+    PAYMENT_CALLBACK_REJECTED = "payment_callback_rejected"
+    COURSE_PRICING_UPDATED = "course_pricing_updated"
+    PAYMENT_ORDER_CREATED = "payment_order_created"
+    PAYMENT_STATE_CHANGED = "payment_state_changed"
+    PAYMENT_ENROLLMENT_CHANGED = "payment_enrollment_changed"
 
 
 def log_event(

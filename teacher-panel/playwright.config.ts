@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -55,6 +56,10 @@ export default defineConfig({
         CORS_ALLOWED_ORIGINS: PANEL_URL,
         TRUSTED_PROXY_IPS: "127.0.0.1",
         LOGIN_RATE_LIMIT_ATTEMPTS: "100",
+        CHECKOUT_PUBLIC_URL: BACKEND_URL + "/checkout",
+        PAYME_MERCHANT_ID: "e2e-merchant",
+        PAYME_KEY: randomUUID(),
+        PAYME_TEST_MODE: "true",
       },
     },
     {
